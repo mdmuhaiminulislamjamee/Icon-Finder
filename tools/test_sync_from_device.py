@@ -72,6 +72,19 @@ class IncrementalImportTests(unittest.TestCase):
     def run_import(self):
         return asyncio.run(sync._sync_from_afc(self.device))
 
+    def test_usb_import_stamps_identity_from_each_physical_connection(self):
+        first = sync.physical_device_key("first-serial")
+        second = sync.physical_device_key("second-serial")
+        self.assertEqual(first, sync.physical_device_key("FIRST-SERIAL"))
+        self.device.add_capture("first_frame")
+        result = asyncio.run(sync._sync_from_afc(self.device, device_key=first))
+        self.assertEqual(result["synced_records"], 1)
+        self.device.add_capture("second_frame")
+        result = asyncio.run(sync._sync_from_afc(self.device, device_key=second))
+        self.assertEqual(result["synced_records"], 1)
+        rows = [json.loads(line) for line in (self.collection / "annotations.jsonl").read_text().splitlines()]
+        self.assertEqual([row["context"]["device_key"] for row in rows], [first, second])
+
     def record_ids(self):
         path = self.collection / "annotations.jsonl"
         if not path.exists():

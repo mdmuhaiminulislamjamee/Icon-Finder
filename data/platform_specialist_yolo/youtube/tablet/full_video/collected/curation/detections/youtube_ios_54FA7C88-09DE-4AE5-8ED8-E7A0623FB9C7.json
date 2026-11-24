@@ -1,0 +1,1276 @@
+{
+  "schema": "studio_annotation_proposals_v1",
+  "image_sha256": "139255a2ce523e1be3db4c5537cb40f1c8032e1266b301b70729fa3e30311ac4",
+  "proposals": [
+    {
+      "visible_evidence": "native_pixel_localization",
+      "interaction_xyxy": [
+        0,
+        72,
+        88,
+        168
+      ],
+      "visual_xyxy": [
+        20,
+        110,
+        60,
+        132
+      ],
+      "descriptor": "Padded the visible pixels",
+      "review_required": true,
+      "xyxy": [
+        20.0,
+        110.0,
+        60.0,
+        132.0
+      ],
+      "resource_id": "id.ui.generic.button",
+      "source": "studio_icon_geometry",
+      "geometry_source": "native_pixel_localization",
+      "class": "minimize_player",
+      "geometry_reviewed": false,
+      "source_label": "Collapse video",
+      "geometry_policy": "icon_only",
+      "accessibility_element_index": 27,
+      "proposal_kind": "native_capture",
+      "proposal_id": "2d32b798bf70db36090d",
+      "localization_region_xyxy": [
+        0,
+        72,
+        88,
+        168
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        26.0,
+        113.0,
+        54.0,
+        129.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "action": "replace_geometry",
+      "replaces": {
+        "class": "minimize_player",
+        "xyxy": [
+          26.0,
+          113.0,
+          54.0,
+          129.0
+        ]
+      }
+    },
+    {
+      "geometry_reviewed": false,
+      "accessibility_element_index": 35,
+      "interaction_xyxy": [
+        1424,
+        76,
+        1512,
+        164
+      ],
+      "geometry_policy": "icon_only",
+      "class": "cast",
+      "visible_evidence": "native_pixel_localization",
+      "xyxy": [
+        1438.0,
+        95.0,
+        1498.0,
+        145.0
+      ],
+      "resource_id": "id.mdx.playbackroute.button",
+      "geometry_source": "native_pixel_localization",
+      "visual_xyxy": [
+        1438,
+        95,
+        1498,
+        145
+      ],
+      "descriptor": "Padded the visible pixels",
+      "source": "studio_icon_geometry",
+      "review_required": true,
+      "source_label": "Cast",
+      "proposal_kind": "native_capture",
+      "proposal_id": "9fc38c04e5101e8ee589",
+      "localization_region_xyxy": [
+        1424,
+        76,
+        1512,
+        164
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1446.0,
+        102.0,
+        1490.0,
+        138.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "action": "replace_geometry",
+      "replaces": {
+        "class": "cast",
+        "xyxy": [
+          1446.0,
+          102.0,
+          1490.0,
+          138.0
+        ]
+      }
+    },
+    {
+      "geometry_reviewed": false,
+      "xyxy": [
+        1519.0,
+        90.0,
+        1576.0,
+        150.0
+      ],
+      "interaction_xyxy": [
+        1504,
+        76,
+        1592,
+        164
+      ],
+      "review_required": true,
+      "descriptor": "Padded the visible pixels",
+      "geometry_source": "native_pixel_localization",
+      "resource_id": "id.player.overflow.button",
+      "accessibility_element_index": 37,
+      "visible_evidence": "native_pixel_localization",
+      "class": "settings",
+      "source_label": "More actions",
+      "source": "studio_icon_geometry",
+      "geometry_policy": "icon_only",
+      "visual_xyxy": [
+        1519,
+        90,
+        1576,
+        150
+      ],
+      "proposal_kind": "native_capture",
+      "proposal_id": "5a9bfd53b9f8949fd2ea",
+      "localization_region_xyxy": [
+        1504,
+        76,
+        1592,
+        164
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1527.0,
+        98.0,
+        1568.0,
+        142.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "action": "replace_geometry",
+      "replaces": {
+        "class": "settings",
+        "xyxy": [
+          1527.0,
+          98.0,
+          1568.0,
+          142.0
+        ]
+      }
+    },
+    {
+      "geometry_policy": "icon_only",
+      "xyxy": [
+        800.0,
+        490.0,
+        882.0,
+        578.0
+      ],
+      "source_label": "Play",
+      "visible_evidence": "native_pixel_localization",
+      "geometry_source": "pixel_transport_shape",
+      "visual_xyxy": [
+        800,
+        490,
+        882,
+        578
+      ],
+      "resource_id": "id.player.play.button",
+      "source": "studio_icon_geometry",
+      "geometry_reviewed": false,
+      "review_required": true,
+      "class": "play",
+      "descriptor": "Verified centered playback glyph",
+      "accessibility_element_index": 41,
+      "interaction_xyxy": [
+        770,
+        470,
+        898,
+        598
+      ],
+      "proposal_kind": "native_capture",
+      "proposal_id": "c0a815f730c837db343f",
+      "localization_region_xyxy": [
+        770,
+        470,
+        898,
+        598
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        811,
+        502,
+        871,
+        566
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "action": "replace_geometry",
+      "replaces": {
+        "class": "play",
+        "xyxy": [
+          772.0,
+          547.0,
+          896.0,
+          598.0
+        ]
+      }
+    },
+    {
+      "visual_xyxy": [
+        1595,
+        919,
+        1645,
+        969
+      ],
+      "accessibility_element_index": 54,
+      "source_label": "Full screen",
+      "class": "fullscreen",
+      "source": "studio_icon_geometry",
+      "visible_evidence": "native_pixel_localization",
+      "interaction_xyxy": [
+        1576,
+        900,
+        1664,
+        988
+      ],
+      "geometry_policy": "icon_only",
+      "xyxy": [
+        1595.0,
+        919.0,
+        1645.0,
+        969.0
+      ],
+      "review_required": true,
+      "descriptor": "Verified both fullscreen arrows",
+      "resource_id": "id.player.watch.fullscreen.button",
+      "geometry_source": "pixel_fullscreen_arrows",
+      "geometry_reviewed": false,
+      "proposal_kind": "native_capture",
+      "proposal_id": "618d42113cd25e94a526",
+      "localization_region_xyxy": [
+        1576,
+        900,
+        1664,
+        988
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1602,
+        926,
+        1638,
+        962
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "action": "replace_geometry",
+      "replaces": {
+        "class": "fullscreen",
+        "xyxy": [
+          1602.0,
+          926.0,
+          1638.0,
+          962.0
+        ]
+      }
+    },
+    {
+      "geometry_source": "native_pixel_localization",
+      "xyxy": [
+        1494.0,
+        1082.0,
+        1538.0,
+        1094.0
+      ],
+      "source_label": "More options",
+      "resource_id": "eml.overflow_button",
+      "descriptor": "Padded the visible pixels",
+      "review_required": true,
+      "visible_evidence": "native_pixel_localization",
+      "geometry_reviewed": false,
+      "accessibility_element_index": 79,
+      "class": "more_options",
+      "visual_xyxy": [
+        1494,
+        1082,
+        1538,
+        1094
+      ],
+      "geometry_policy": "icon_only",
+      "source": "studio_icon_geometry",
+      "interaction_xyxy": [
+        1492,
+        1064,
+        1540,
+        1112
+      ],
+      "proposal_kind": "native_capture",
+      "proposal_id": "9fcba650778ed8842740",
+      "localization_region_xyxy": [
+        1492,
+        1064,
+        1540,
+        1112
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1500.0,
+        1084.0,
+        1532.0,
+        1092.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "action": "replace_geometry",
+      "replaces": {
+        "class": "more_options",
+        "xyxy": [
+          1500.0,
+          1084.0,
+          1532.0,
+          1092.0
+        ]
+      }
+    }
+  ],
+  "warnings": [
+    "Suggestions can miss visible controls or misidentify icons. Review the entire image before approving."
+  ],
+  "accessibility_diagnostics": [
+    {
+      "element_index": 0,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 1,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 2,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 3,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 4,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 5,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 6,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 7,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 8,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 9,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 10,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 11,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 12,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 13,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 14,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 15,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 16,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 17,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 18,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 19,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 20,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 21,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 22,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 23,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 24,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 25,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 26,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 27,
+      "matched_class": "minimize_player",
+      "proposed": true,
+      "reason": "label: Collapse video"
+    },
+    {
+      "element_index": 28,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 29,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 30,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 31,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 32,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 33,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 34,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 35,
+      "matched_class": "cast",
+      "proposed": true,
+      "reason": "label: Cast"
+    },
+    {
+      "element_index": 36,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 37,
+      "matched_class": "settings",
+      "proposed": true,
+      "reason": "identifier: id.player.overflow.button"
+    },
+    {
+      "element_index": 38,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 39,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 40,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 41,
+      "matched_class": "play",
+      "proposed": true,
+      "reason": "label: Play"
+    },
+    {
+      "element_index": 42,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 43,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 44,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 45,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 46,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 47,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 48,
+      "matched_class": "progress_bar",
+      "proposed": false,
+      "reason": "No thin seek track with visible upper and lower boundaries"
+    },
+    {
+      "element_index": 49,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 50,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 51,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 52,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 53,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 54,
+      "matched_class": "fullscreen",
+      "proposed": true,
+      "reason": "identifier: id.player.watch.fullscreen.button"
+    },
+    {
+      "element_index": 55,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 56,
+      "matched_class": "exit_fullscreen",
+      "proposed": false,
+      "reason": "Semantic match only: No unambiguous pair of fullscreen arrows in the control region"
+    },
+    {
+      "element_index": 57,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 58,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 59,
+      "matched_class": "skip_ad",
+      "proposed": true,
+      "reason": "label: Skip ad"
+    },
+    {
+      "element_index": 60,
+      "matched_class": "skip_ad",
+      "proposed": false,
+      "reason": "Skip Ad is not enabled/available"
+    },
+    {
+      "element_index": 61,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 62,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 63,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 64,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 65,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 66,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 67,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 68,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 69,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 70,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 71,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 72,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 73,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 74,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 75,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 76,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 77,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 78,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 79,
+      "matched_class": "more_options",
+      "proposed": true,
+      "reason": "label: More options"
+    },
+    {
+      "element_index": 80,
+      "matched_class": "more_options",
+      "proposed": true,
+      "reason": "label: More options"
+    },
+    {
+      "element_index": 81,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 82,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 83,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 84,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 85,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 86,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 87,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 88,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 89,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 90,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 91,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 92,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 93,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 94,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 95,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 96,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 97,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 98,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 99,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 100,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 101,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 102,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 103,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 104,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 105,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 106,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 107,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 108,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 109,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 110,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 111,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 112,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 113,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 114,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 115,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 116,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 117,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 118,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 119,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 120,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 121,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 122,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 123,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 124,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 125,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 126,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 127,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 128,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 129,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 130,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 131,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 132,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 133,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 134,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 135,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 136,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 137,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 138,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 139,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 140,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    }
+  ],
+  "geometry_diagnostics": [
+    {
+      "annotation_index": 0,
+      "class": "minimize_player",
+      "reason": "Padded the visible pixels"
+    },
+    {
+      "annotation_index": 1,
+      "class": "cast",
+      "reason": "Padded the visible pixels"
+    },
+    {
+      "annotation_index": 2,
+      "class": "settings",
+      "reason": "Padded the visible pixels"
+    },
+    {
+      "annotation_index": 3,
+      "class": "play",
+      "reason": "Verified centered playback glyph"
+    },
+    {
+      "annotation_index": 4,
+      "class": "fullscreen",
+      "reason": "Verified both fullscreen arrows"
+    },
+    {
+      "annotation_index": 5,
+      "class": "exit_fullscreen",
+      "reason": "No unambiguous pair of fullscreen arrows in the control region",
+      "manual_geometry": {
+        "class": "exit_fullscreen",
+        "xyxy": [
+          1602.0,
+          926.0,
+          1638.0,
+          962.0
+        ]
+      }
+    },
+    {
+      "annotation_index": 7,
+      "class": "more_options",
+      "reason": "Padded the visible pixels"
+    },
+    {
+      "class": "progress_bar",
+      "reason": "No thin seek track with visible upper and lower boundaries",
+      "interaction_xyxy": [
+        0,
+        816.0,
+        1668,
+        1004.0
+      ]
+    },
+    {
+      "class": "exit_fullscreen",
+      "reason": "No unambiguous pair of fullscreen arrows in the control region",
+      "interaction_xyxy": [
+        1602.0,
+        926.0,
+        1638.0,
+        962.0
+      ]
+    }
+  ],
+  "geometry_policy_version": "media_control_visual_geometry_v3",
+  "template_classes": {},
+  "model_status": {
+    "mode": "not_requested",
+    "used": false,
+    "replacement_configured": false
+  },
+  "model_classes": [],
+  "temporal_smoothing": "not applied to independent still captures",
+  "record_id": "youtube_ios_54FA7C88-09DE-4AE5-8ED8-E7A0623FB9C7",
+  "generated_at": "2026-11-21T03:54:49.702709+00:00"
+}

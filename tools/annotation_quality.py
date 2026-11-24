@@ -284,6 +284,8 @@ def accessibility_proposals(snapshot, image_size, allow_unconfirmed_regions=Fals
     advertiser_buttons = [box for element, box in parts if element.get("identifier") == "ad.visit_advertiser.button"]
     video_saves = [box for element, box in parts if element.get("identifier") == "id.video.add_to.button"
                    and element.get("visible") is True and valid_box(box, image_size)]
+    shorts_comments = [box for element, box in parts if element.get("identifier") == "id.reel_comment_button"
+                       and valid_box(box, image_size)]
     for index, (element, box) in enumerate(parts):
         cls, reason = match_accessibility(element)
         visible = element.get("visible", element.get("is_hittable"))
@@ -336,6 +338,12 @@ def accessibility_proposals(snapshot, image_size, allow_unconfirmed_regions=Fals
                               "resource_id": identifier,
                               "descriptor": reason, "review_required": True,
                               "visible_evidence": "Accessibility supplies semantics and interaction bounds; verify visible geometry"}
+            if cls == "save" and any(
+                abs(box[0]-left) <= .15*(right-left) and abs(box[2]-right) <= .15*(right-left)
+                and abs(box[1]-bottom) <= .20*(bottom-top) and .75 <= (box[3]-box[1])/(bottom-top) <= 1.25
+                for left, top, right, bottom in shorts_comments
+            ):
+                proposal["shorts_action_rail"] = True
             if valid_box(localized_region, image_size):
                 proposal["localization_region_xyxy"] = localized_region
             if orientation:

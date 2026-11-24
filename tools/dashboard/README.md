@@ -103,6 +103,15 @@ The existing annotation contract is preserved:
 - `annotations.jsonl`: original source records, unchanged by review.
 - `curation/annotation_overrides.json`: saved curated annotations. When present,
   `curated_annotations` replaces the raw annotation list, including an empty list.
+  The gallery's Capture State dropdown saves a per-frame `capture_state_override`
+  in the same file. The handover ZIP applies this override to `context.capture_state`
+  in its exported index and keeps the capture-time value as `context.original_capture_state`.
+  New USB imports have a stable `context.device_key` derived from the physical
+  device's identifier. The gallery follows the attached device. To assign older
+  records, open **Previous Captures**, select only frames from the attached
+  device, and choose **Assign to Connected Device**. The assignment preserves the
+  original capture files and all curation. Dashboard packages use the gallery's
+  device scope.
 - `curation/annotation_audit.jsonl`: exact before/after saved overrides and
   suggestion decisions.
 - `curation/proposals/{record_id}.json`: predictions and matcher diagnostics;

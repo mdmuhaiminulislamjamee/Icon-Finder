@@ -22,9 +22,21 @@ STATE_PATH = PROJECT_ROOT / "data" / ".capture_import_history.json"
 LOCK_PATH = PROJECT_ROOT / "data" / ".capture_import.lock"
 REMOTE_DATA_ROOT = PurePosixPath("/Documents/data/platform_specialist_yolo")
 APP_BUNDLE_ID = "com.grozziie.media-collector"
+UNASSIGNED_DEVICE = "unassigned"
 _THREAD_LOCK = threading.RLock()
 _SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\Z")
 logger = logging.getLogger(__name__)
+
+
+def physical_device_key(udid):
+    if not udid:
+        raise ValueError("The physical iOS device could not be identified")
+    return "ios-" + hashlib.sha256(udid.upper().encode("utf-8")).hexdigest()[:24]
+
+
+def record_device_key(record, override=None):
+    return (record.get("context", {}).get("device_key")
+            or (override or {}).get("assigned_device_key") or UNASSIGNED_DEVICE)
 
 
 def _safe_name(value):
@@ -223,7 +235,7 @@ async def _capture_ids_from_afc(files):
     return ids
 
 
-async def _sync_from_afc(files, record_ids=None, require_sidecar=False):
+async def _sync_from_afc(files, record_ids=None, require_sidecar=False, device_key=None):
     selected = None if record_ids is None else {_safe_name(rid) for rid in record_ids}
     result = {
         "success": True, "synced_records": 0, "synced_images": 0,
@@ -287,6 +299,8 @@ async def _sync_from_afc(files, record_ids=None, require_sidecar=False):
                         _atomic_write(_local_path(snapshot_path.relative_to(REMOTE_DATA_ROOT).as_posix()), snapshot_bytes)
                     relative_image = image.relative_to(REMOTE_DATA_ROOT).as_posix()
                     _atomic_write(_local_path(relative_image), image_bytes)
+                    if device_key is not None:
+                        record["context"] = {**record.get("context", {}), "device_key": device_key}
                     _append_record(_local_path(f"{collection}/annotations.jsonl"), record)
                     history.remember(collection, record_id)
                     result["synced_records"] += 1
@@ -312,7 +326,8 @@ async def _sync_connected_device(udid=None, record_ids=None, require_sidecar=Fal
     lockdown = await create_using_usbmux(serial=udid)
     try:
         async with await HouseArrestService.create(lockdown, APP_BUNDLE_ID) as files:
-            return await _sync_from_afc(files, record_ids=record_ids, require_sidecar=require_sidecar)
+            return await _sync_from_afc(files, record_ids=record_ids, require_sidecar=require_sidecar,
+                                        device_key=physical_device_key(lockdown.udid))
     finally:
         await lockdown.close()
 

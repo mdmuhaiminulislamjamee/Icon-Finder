@@ -1,0 +1,155 @@
+{
+  "schema": "studio_annotation_proposals_v1",
+  "image_sha256": "3172f3593c156808df5f7e9b7f2459e569d8a707b0b43a6437e37055de9e0aba",
+  "proposals": [],
+  "warnings": [
+    "Suggestions can miss visible controls or misidentify icons. Review the entire image before approving."
+  ],
+  "accessibility_diagnostics": [
+    {
+      "element_index": 0,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 1,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 2,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 3,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 4,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 5,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 6,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 7,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 8,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 9,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 10,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 11,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 12,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 13,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 14,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 15,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 16,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "No supported identifier or action label"
+    },
+    {
+      "element_index": 17,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 18,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 19,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 20,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    },
+    {
+      "element_index": 21,
+      "matched_class": null,
+      "proposed": false,
+      "reason": "Element is not confirmed visible"
+    }
+  ],
+  "superseded_proposals": [],
+  "geometry_diagnostics": [],
+  "geometry_policy_version": "media_control_visual_geometry_v3",
+  "template_classes": {},
+  "model_status": {
+    "mode": "not_requested",
+    "used": false,
+    "replacement_configured": false
+  },
+  "model_classes": [],
+  "temporal_smoothing": "not applied to independent still captures",
+  "record_id": "netflix_ios_23C458AD-5EA1-4D3D-A637-9E501983B272",
+  "generated_at": "2026-11-22T03:09:31.162849+00:00"
+}

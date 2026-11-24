@@ -17,7 +17,8 @@ function editor() {
       textContent: "", innerHTML: "", disabled: false, options: [], width: 100, height: 200,
       clientWidth: 100, clientHeight: 200,
       classList: {add() {}, remove() {}, toggle() {}}, style: {},
-      addEventListener() {}, getContext: () => drawing,
+      listeners: {}, querySelectorAll: () => [],
+      addEventListener(name, callback) {this.listeners[name] = callback;}, getContext: () => drawing,
       getBoundingClientRect: () => ({left: 0, top: 0, width: 100, height: 200}),
       add(option) {this.options.push(option);}, replaceChildren(...items) {this.options = items;},
     });
@@ -39,6 +40,7 @@ function editor() {
   });
   const run = (code) => vm.runInContext(code, context);
   vm.runInContext(source, context);
+  run('recordsDeviceKey = "unassigned";');
   run(`initCanvas(); allRecords = [{record_id:"sample", platform:"youtube", device:"tablet", content_format:"short_video", orientation:"portrait", curation_status:"raw", raw_annotations:[], effective_annotations:[{class:"save",xyxy:[10,20,40,60]},{class:"save",xyxy:[10,20,40,60]}], display_annotations:[{class:"save",xyxy:[10,20,40,60],source:"ios_xctest_accessibility"}], annotation_quality:{duplicates_removed:1}, image_url:"/sample.png"}]; openEditor("sample");`);
   element("draw-class-select").value = "save";
   return {context, run, element, alerts};
@@ -243,7 +245,7 @@ async function main() {
   });
   await check("auto capture stops on failure instead of repeatedly taking screenshots", async () => {
     const e = editor();
-    e.context.fetch = async (url) => ({ok: true, json: async () => url === "/api/records" ? [] : ({success:false,message:"No new capture was published",log:"run=1 fail=0"})});
+    e.context.fetch = async (url) => ({ok: true, json: async () => url.startsWith("/api/records?") ? [] : ({success:false,message:"No new capture was published",log:"run=1 fail=0"})});
     e.run("isAutoCapturing=true");
     await e.run("runAutoCaptureIteration()");
     assert.equal(e.run("isAutoCapturing"), false);
@@ -317,7 +319,94 @@ async function main() {
     assert.equal(posts[0].status, "needs_review");
     assert.equal(e.run("activeRecord"), null);
   });
-  console.log(`${passed} editor interaction checks passed.`);
+  await check("gallery selection uses the current filter and can be cleared", () => {
+    const e = editor();
+    e.run(`setupEventListeners(); allRecords.push({...allRecords[0], record_id:"other", content_format:"full_video", capture_state:"fullscreen_on"}); renderGallery();`);
+    assert.match(e.element("gallery-grid").innerHTML, /Full Screen On/);
+    const checkbox = {classList: {contains: (cls) => cls === "frame-select"}, checked: true, value: "youtube/tablet/short_video/sample"};
+    e.element("gallery-grid").listeners.change({target: checkbox});
+    assert.equal(e.element("gallery-selection-count").textContent, "1 selected");
+    e.element("btn-select-visible").listeners.click();
+    assert.equal(e.element("gallery-selection-count").textContent, "2 selected");
+    e.element("filter-format").value = "full_video";
+    e.element("filter-format").listeners.change();
+    assert.equal(e.run("Array.from(selectedFrameKeys).join()"), "youtube/tablet/full_video/other");
+    e.element("btn-clear-selection").listeners.click();
+    assert.equal(e.element("btn-delete-selected").disabled, true);
+  });
+  await check("gallery switches between physical devices and restores their records", async () => {
+    const e = editor();
+    const ios15 = {connected: true, name: "iPhone", model: "iPhone 15", device_key: "ios-first", udid: "first"};
+    const ios16 = {connected: true, name: "iPhone", model: "iPhone 16", device_key: "ios-second", udid: "second"};
+    const sample = e.run("allRecords[0]");
+    let device = ios15;
+    e.context.fetch = async (url) => ({ok: true, json: async () =>
+      url === "/api/device" ? device : url.endsWith("ios-first") ? [sample] : []});
+    await e.run("checkDevice()");
+    assert.equal(e.run("allRecords[0].record_id"), "sample");
+    e.run("selectVisibleFrames(true)");
+    device = ios16;
+    await e.run("checkDevice()");
+    assert.equal(e.run("allRecords.length"), 0);
+    assert.equal(e.run("selectedFrameKeys.size"), 0);
+    device = ios15;
+    await e.run("checkDevice()");
+    assert.equal(e.run("allRecords[0].record_id"), "sample");
+  });
+  await check("gallery capture states save independently of the Capture Station", async () => {
+    const e = editor();
+    const station = e.element("cap-state");
+    station.value = "playing_muted";
+    station.options = [
+      {value: "playing_muted", text: "Playing · Volume Muted"},
+      {value: "paused_controls_visible", text: "Paused · Controls Visible"},
+    ];
+    e.run(`setupEventListeners(); allRecords[0].capture_state = "playing_muted"; allRecords.push({...allRecords[0], record_id:"other"}); renderGallery();`);
+    const grid = e.element("gallery-grid");
+    assert.match(grid.innerHTML, /Capture State for sample/);
+    const requests = [];
+    e.context.fetch = async (url, options) => {
+      if (options?.method === "PATCH") {
+        requests.push([url, JSON.parse(options.body)]);
+        return {ok: true, json: async () => ({capture_state: "paused_controls_visible", capture_state_edited: true})};
+      }
+      return {ok: true, json: async () => e.run("allRecords")};
+    };
+    const feedback = {};
+    await grid.listeners.change({target: {
+      dataset: {framePath: "youtube/tablet/short_video/sample"},
+      value: "paused_controls_visible", classList: {contains: (cls) => cls === "frame-capture-select"},
+      closest: () => ({querySelector: () => feedback}),
+    }});
+    assert.deepEqual(requests, [
+      ["/api/capture-state/youtube/tablet/short_video/sample", {capture_state: "paused_controls_visible"}],
+    ]);
+    assert.equal(station.value, "playing_muted");
+    assert.equal(e.run("allRecords[1].capture_state"), "playing_muted");
+    assert.match(grid.innerHTML, /value="paused_controls_visible" selected/);
+    assert.match(grid.innerHTML, /State saved/);
+  });
+  await check("bulk deletion can be cancelled and retains failed frames after a partial result", async () => {
+    const e = editor();
+    e.run(`allRecords.push({...allRecords[0], record_id:"other"}); renderGallery(); selectVisibleFrames(true);`);
+    const attempts = [];
+    e.context.fetch = async (url, options) => {
+      if (options?.method !== "DELETE") return {ok: true, json: async () => e.run("allRecords")};
+      attempts.push(url);
+      if (url.endsWith("/other")) return {ok: false, json: async () => ({detail: "File is locked"})};
+      return {ok: true};
+    };
+    e.context.confirm = () => false;
+    await e.run("deleteGalleryFrames(visibleRecords)");
+    assert.equal(attempts.length, 0);
+    e.context.confirm = () => true;
+    await e.run("deleteGalleryFrames(visibleRecords)");
+    assert.deepEqual(attempts, ["/api/record/youtube/tablet/short_video/sample", "/api/record/youtube/tablet/short_video/other"]);
+    assert.equal(e.run("allRecords.map((record) => record.record_id).join()"), "other");
+    assert.equal(e.element("gallery-selection-count").textContent, "1 selected");
+    assert.match(e.alerts[0], /Deleted 1 of 2 frames.*\nother: File is locked/);
+  });
+  console.log(`${passed} dashboard interaction checks passed.`);
 }
 
 module.exports = {editor};

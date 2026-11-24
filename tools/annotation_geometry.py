@@ -35,6 +35,10 @@ def geometry_policy(cls):
     return SPECIAL_POLICIES.get(cls, "icon_only")
 
 
+def is_shorts_sound(annotation):
+    return annotation.get("class") == "sound" and annotation.get("resource_id") == "id.reel_pivot_button"
+
+
 def valid_box(value, image_size=None):
     try:
         if len(value) != 4 or any(isinstance(item, bool) for item in value):
@@ -188,6 +192,13 @@ def _foreground_masks(roi):
         yield np.uint8(contrast >= 18)*255
 
 
+def _bright_icon_mask(roi):
+    import numpy as np
+
+    low, high = roi.min(axis=2), roi.max(axis=2)
+    return np.uint8((low >= 210) & (high-low <= 20))*255
+
+
 def _short_captions(parts, glyph, cls):
     if cls not in CAPTIONED_ICONS:
         return []
@@ -203,6 +214,149 @@ def _short_captions(parts, glyph, cls):
         if below or beside:
             result.append([left, top, right, bottom])
     return result
+
+
+def _shorts_comment_glyph(masks, width, height):
+    """Verify the speech-bubble outline and its two inset strokes."""
+    import cv2
+    import numpy as np
+
+    matches = []
+    for mask in masks:
+        for left, top, right, bottom in _components(mask):
+            gw, gh = right-left, bottom-top
+            if (gh < max(12, .20*height) or gh > .56*height or not .78 <= gw/gh <= 1.36
+                    or abs(left+right-width) > .36*width or not .17*height <= (top+bottom)/2 <= .63*height):
+                continue
+            shape = cv2.resize(mask[top:bottom, left:right], (32, 32), interpolation=cv2.INTER_AREA) >= 128
+            if not .16 <= shape.mean() <= .49:
+                continue
+            if (shape[:5, 6:26].any(axis=0).mean() < .80
+                    or shape[6:23, :5].any(axis=1).mean() < .80
+                    or shape[6:23, -5:].any(axis=1).mean() < .80):
+                continue
+            # Only the tail reaches the bottom of the glyph.
+            tail = np.nonzero(shape[-4:].any(axis=0))[0]
+            if not len(tail) or tail[0] < 5 or tail[-1] > 26 or tail[-1]-tail[0] > 13:
+                continue
+            # Two separate horizontal strokes sit inside the bubble outline.
+            ink_rows = shape[6:22, 6:26].sum(axis=1) >= 6
+            edges = np.flatnonzero(np.diff(np.r_[False, ink_rows, False]))
+            if len(edges) != 4 or edges[2]-edges[1] < 2 or max(edges[1::2]-edges[::2]) > 5:
+                continue
+            matches.append([left, top, right, bottom])
+    return _single_glyph_bounds(matches)
+
+
+def _shorts_like_glyph(masks, width, height):
+    """Recognize the heart silhouette for outlined and selected Shorts Like."""
+    import cv2
+    import numpy as np
+
+    matches = []
+    for mask in masks:
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        for contour in contours:
+            x, y, w, h = cv2.boundingRect(contour)
+            if (not max(12, .20*height) <= h <= .57*height or not .77 <= w/h <= 1.40
+                    or abs(2*x+w-width) > .36*width or not .16*height <= y+h/2 <= .59*height):
+                continue
+            # Fill the contour so selected and outlined hearts use the same shape check.
+            silhouette = np.zeros((h, w), np.uint8)
+            cv2.drawContours(silhouette, [contour], -1, 255, cv2.FILLED, offset=(-x, -y))
+            shape = cv2.resize(silhouette, (32, 32), interpolation=cv2.INTER_AREA) >= 128
+            if not (.55 <= shape.mean() <= .84 and shape[8:14].sum(axis=1).max() >= 26
+                    and shape[-4:].sum(axis=1).max() <= 16):
+                continue
+            top_pixels = np.argmax(shape, axis=0)
+            lobes = max(top_pixels[6:13].min(), top_pixels[19:26].min())
+            if top_pixels[15:17].min() < lobes+2:
+                continue
+            mirror = shape[:, ::-1]
+            if np.count_nonzero(shape & mirror) < .78*np.count_nonzero(shape | mirror):
+                continue
+            matches.append([x, y, x+w, y+h])
+    return _single_glyph_bounds(matches)
+
+
+def _shorts_bookmark_glyph(masks, width, height):
+    """Check the bookmark's flat top, upright edges, and centered lower notch."""
+    import cv2
+    import numpy as np
+
+    matches = []
+    for mask in masks:
+        for contour in cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
+            x, y, w, h = cv2.boundingRect(contour)
+            if (not max(12, .20*height) <= h <= .57*height or not .68 <= w/h <= 1.18
+                    or abs(2*x+w-width) > .36*width or not .16*height <= y+h/2 <= .59*height):
+                continue
+            silhouette = np.zeros((h, w), np.uint8)
+            cv2.drawContours(silhouette, [contour], -1, 255, cv2.FILLED, offset=(-x, -y))
+            shape = cv2.resize(silhouette, (32, 32), interpolation=cv2.INTER_AREA) >= 128
+            if (shape[:5, 5:27].any(axis=0).mean() < .88
+                    or shape[5:27, :5].any(axis=1).mean() < .88
+                    or shape[5:27, -5:].any(axis=1).mean() < .88):
+                continue
+            if (not shape[-4:, :8].any() or not shape[-4:, -8:].any()
+                    or shape[-5:, 12:20].any() or not shape[21:27, 13:19].any()):
+                continue
+            matches.append([x, y, x+w, y+h])
+    return _single_glyph_bounds(matches)
+
+
+def _single_glyph_bounds(matches):
+    if not matches:
+        return None
+    bounds = _union(matches)
+    area = (bounds[2]-bounds[0])*(bounds[3]-bounds[1])
+    return bounds if all(_intersection_area(box, bounds) >= .78*area for box in matches) else None
+
+
+def _shorts_sound_tile(rgb, region):
+    """Measure the rounded white frame enclosing the Shorts Sound artwork."""
+    import cv2
+    import numpy as np
+
+    left, top, right, bottom = region
+    width, height = right-left, bottom-top
+    span = min(width, height)
+    if span < 16 or max(width, height) > 2*span:
+        return None
+    roi = rgb[top:bottom, left:right]
+    low, high = roi.min(axis=2), roi.max(axis=2)
+    neutral = high-low <= 38
+    matches = []
+    for threshold in (235, 210, 185):
+        mask = np.uint8(neutral & (low >= threshold))
+        contours, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+        if hierarchy is None:
+            continue
+        for contour, (_, _, child, parent) in zip(contours, hierarchy[0]):
+            if parent >= 0 or child < 0:
+                continue
+            x, y, w, h = cv2.boundingRect(contour)
+            if (not .32*span <= min(w, h) <= max(w, h) <= .82*span or not .88 <= w/h <= 1.14
+                    or abs(x+w/2-width/2) > .19*width or abs(y+h/2-height/2) > .23*height):
+                continue
+            area = cv2.contourArea(contour)
+            if not .80 <= area/(w*h) <= .981:
+                continue
+            holes = []
+            while child >= 0:
+                holes.append(cv2.contourArea(contours[child]))
+                child = hierarchy[0][child][0]
+            if not .56 <= max(holes)/area <= .96:
+                continue
+            # A rounded square has long flat runs on all four sides.
+            silhouette = np.zeros((h, w), np.uint8)
+            cv2.drawContours(silhouette, [contour], -1, 1, cv2.FILLED, offset=(-x, -y))
+            edge_runs = [silhouette[0].sum()/w, silhouette[-1].sum()/w,
+                         silhouette[:, 0].sum()/h, silhouette[:, -1].sum()/h]
+            if not all(.42 <= run <= .90 for run in edge_runs):
+                continue
+            matches.append([x+left, y+top, x+w+left, y+h+top])
+    return _single_glyph_bounds(matches)
 
 
 def _padded_icon(glyph, size, exclusions):
@@ -676,6 +830,44 @@ def localize_shorts_speaker(rgb, region):
                               glyph, region, "pixel_shorts_toolbar", _padded_icon(glyph, (rgb.shape[1], rgb.shape[0]), []))
 
 
+def localize_shorts_search(rgb, region):
+    """Verify the magnifying glass even when XCTest reports the menu's frame."""
+    import cv2
+
+    left, top, right, bottom = region
+    roi = rgb[top:bottom, left:right]
+    height, width = roi.shape[:2]
+    matches = []
+    span = min(width, height)
+    for mask in _foreground_masks(roi):
+        contours, hierarchy = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
+        if hierarchy is None:
+            continue
+        for contour, (_, _, hole, parent) in zip(contours, hierarchy[0]):
+            if parent >= 0 or hole < 0:
+                continue
+            x, y, w, h = cv2.boundingRect(contour)
+            if (not max(12, .40*span) <= min(w, h) <= max(w, h) <= .91*span or not .8 <= w/h <= 1.25
+                    or abs(2*x+w-width) > .32*width or abs(2*y+h-height) > .32*height):
+                continue
+            hx, hy, hw, hh = cv2.boundingRect(contours[hole])
+            if (not .53*w <= hw <= .83*w or not .53*h <= hh <= .83*h or not .83 <= hw/hh <= 1.20
+                    or cv2.contourArea(contours[hole]) < .59*hw*hh):
+                continue
+            # The ring sits above and to the left of the end of the handle.
+            if w-hw-2*(hx-x) < .05*w or h-hh-2*(hy-y) < .05*h:
+                continue
+            tail = max(2, round(.18*min(w, h)))
+            if mask[y+h-tail:y+h, x+w-tail:x+w].any():
+                matches.append([left+x, top+y, left+x+w, top+y+h])
+    glyph = _single_glyph_bounds(matches)
+    if glyph is None:
+        return None
+    return _visual_annotation({"class": "search", "source": "studio_shorts_toolbar",
+                               "visible_evidence": "Visible magnifier ring and handle"},
+                              glyph, region, "pixel_shorts_toolbar", _padded_icon(glyph, (rgb.shape[1], rgb.shape[0]), []))
+
+
 def track_box(track, height):
     left, top, right, bottom = track
     center = (top+bottom)/2
@@ -892,6 +1084,8 @@ def localize_control(rgb, annotation, *, exclusions=()):
     size = (width, height)
     cls = annotation.get("class")
     policy = geometry_policy(cls)
+    shorts_like = cls == "like" and annotation.get("resource_id") == "id.reel_like_button"
+    shorts_save = cls == "save" and annotation.get("shorts_action_rail")
     region = _control_region(annotation, size, prefer_localization=cls in {"visit_advertiser", "ad_cta"})
     explicit = annotation.get("visual_xyxy")
     if "visual_xyxy" in annotation and not valid_box(explicit, size):
@@ -906,6 +1100,13 @@ def localize_control(rgb, annotation, *, exclusions=()):
             result.update(autoplay_state=state, visible_evidence=f"Visible Autoplay capsule with {state} glyph")
             return result, f"Visible Autoplay toggle ({state})"
         return None, "No verified Autoplay toggle and state glyph in this region"
+    if is_shorts_sound(annotation) and annotation.get("geometry_source") != "human_drawn":
+        tile = _shorts_sound_tile(rgb, region) if region else None
+        if tile is None:
+            return None, "Could not verify the visible Sound artwork frame"
+        visual = _visual_annotation(annotation, tile, region, "pixel_shorts_sound", _padded_icon(tile, size, exclusions))
+        visual["visible_evidence"] = "Visible rounded frame enclosing the Sound artwork"
+        return visual, "Padded the visible Sound artwork"
     if cls in FULLSCREEN_GLYPHS and region:
         matches = [(kind, glyph) for kind in sorted(FULLSCREEN_GLYPHS)
                    if (glyph := _fullscreen_glyph(rgb, region, kind))]
@@ -929,7 +1130,7 @@ def localize_control(rgb, annotation, *, exclusions=()):
             glyph = match[1]
             visual = _visual_annotation(annotation, glyph, search_region, "pixel_shorts_playback", _padded_icon(glyph, size, exclusions))
             return visual, "Verified both visible pause bars"
-    if explicit and annotation.get("geometry_policy_version") == POLICY_VERSION and annotation.get("geometry_policy") == policy:
+    if explicit and not shorts_like and annotation.get("geometry_policy_version") == POLICY_VERSION and annotation.get("geometry_policy") == policy:
         return project_visual_geometry(annotation), "Current annotation geometry"
     if policy == "visible_track":
         timeline, reason = localize_timeline(rgb, annotation)
@@ -972,7 +1173,7 @@ def localize_control(rgb, annotation, *, exclusions=()):
             return _visual_annotation(annotation, glyph, region, "pixel_transport_shape", _padded_icon(glyph, size, exclusions)), "Verified centered playback glyph"
         if annotation.get("source") in INTERACTION_SOURCES or annotation.get("interaction_xyxy"):
             return None, "No unambiguous playback glyph in the control region"
-    if explicit and annotation.get("geometry_source") != "human_drawn":
+    if explicit and not shorts_like and annotation.get("geometry_source") != "human_drawn":
         if policy in {"icon_only", "artwork"}:
             blockers = list(exclusions)
             if cls in CAPTIONED_ICONS and region:
@@ -994,6 +1195,33 @@ def localize_control(rgb, annotation, *, exclusions=()):
     rh, rw = roi.shape[:2]
     if min(rh, rw) < 6 or max(rh, rw) > .6*max(width, height) or rw*rh > .15*width*height:
         return None, "Control region is too small or broad for reliable glyph localization"
+
+    if shorts_like or shorts_save or (cls == "comments" and annotation.get("resource_id") == "id.reel_comment_button"):
+        masks = list(_foreground_masks(roi))
+        if shorts_like:
+            red = roi[:, :, 0].astype(np.int16)
+            saturated_red = (red >= 155) & (red-roi[:, :, 1:].max(axis=2) >= 55)
+            content = _shorts_like_glyph([*masks, saturated_red.astype(np.uint8)*255], rw, rh)
+            name, source = "Like heart", "pixel_shorts_like"
+        elif shorts_save:
+            content = _shorts_bookmark_glyph([*masks, _bright_icon_mask(roi)], rw, rh)
+            name, source = "Save bookmark", "pixel_shorts_save"
+        else:
+            content = _shorts_comment_glyph([*masks, _bright_icon_mask(roi)], rw, rh)
+            name, source = "comment bubble", "pixel_shorts_comment"
+        if content is None:
+            return None, f"No verified Shorts {name} in the control region"
+        l, t, r, b = content
+        glyph = [x1+l, y1+t, x1+r, y1+b]
+        blockers = list(exclusions)
+        for mask in masks:
+            parts = _components(mask)
+            absolute = [[x1+l, y1+t, x1+r, y1+b] for l, t, r, b in parts + _text_rows(parts)]
+            blockers.extend(_short_captions(absolute, glyph, cls))
+        visual = _visual_annotation(annotation, glyph, region, source, _padded_icon(glyph, size, blockers))
+        reason = f"Verified the visible Shorts {name}"
+        visual["visible_evidence"] = reason
+        return visual, reason
 
     candidates = []
     nearby_text = set()
@@ -1097,12 +1325,12 @@ def geometry_proposals(rgb, annotations, *, preserve_reviewed=False):
             continue
         policy = geometry_policy(annotation.get("class"))
         if policy not in {"icon_only", "visible_track", "visible_button", "visible_toggle", "text_button"} and not (
-                policy == "artwork" and annotation.get("visual_xyxy")):
+                policy == "artwork" and (annotation.get("visual_xyxy") or is_shorts_sound(annotation))):
             continue
         localized, reason = localize_control(rgb, annotation, exclusions=visible_neighbors(annotations, annotation, size))
         diagnostic = {"annotation_index": index, "class": localized["class"] if localized else annotation.get("class"),
                       "reason": reason}
-        if localized is None and (policy in {"visible_button", "visible_toggle", "text_button"}
+        if localized is None and (policy in {"visible_button", "visible_toggle", "text_button"} or is_shorts_sound(annotation)
                                   or annotation.get("class") in TRANSPORT_GLYPHS | FULLSCREEN_GLYPHS):
             diagnostic["manual_geometry"] = {"class": annotation["class"], "xyxy": annotation["xyxy"]}
         diagnostics.append(diagnostic)

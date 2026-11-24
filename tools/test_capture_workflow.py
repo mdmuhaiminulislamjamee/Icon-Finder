@@ -1,14 +1,20 @@
 """Capture orchestration regressions. All device operations are mocked."""
 import asyncio
+import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
+from zipfile import ZipFile
 
 from fastapi import HTTPException
+from PIL import Image
 from tools.dashboard import server
+from tools.package_handover import package_handover
 from tools import sync_from_device as sync
 
 
@@ -140,6 +146,135 @@ class CaptureWorkflowTests(unittest.TestCase):
                     await server.api_capture(server.CaptureRequest())
                 self.assertEqual(raised.exception.status_code, 409)
         asyncio.run(run())
+
+
+class GalleryTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="capture-gallery-test-")
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        self.data = root / "dataset"
+        dataset = patch.object(server, "DATA_ROOT", self.data)
+        dataset.start()
+        self.addCleanup(dataset.stop)
+        history = patch.multiple(sync, STATE_PATH=root / "history.json", LOCK_PATH=root / "history.lock")
+        history.start()
+        self.addCleanup(history.stop)
+
+    def add_capture(self, record_id, content_format, mtime, captured_at=None, capture_state=None, device_key=None):
+        coll = self.data / "youtube" / "tablet" / content_format / "collected"
+        image = coll / "images" / f"{record_id}.png"
+        image.parent.mkdir(parents=True, exist_ok=True)
+        image.write_bytes(b"test screenshot")
+        os.utime(image, (mtime, mtime))
+        context = {}
+        if capture_state:
+            context["capture_state"] = capture_state
+        if device_key:
+            context["device_key"] = device_key
+        sync._append_record(coll / "annotations.jsonl", {"record_id": record_id, "context": context})
+        if captured_at:
+            server.write_json(coll / "accessibility" / f"{record_id}.json",
+                              {"record_id": record_id, "screenshot_captured_at": captured_at})
+        return coll
+
+    def test_gallery_sorts_device_timestamps_and_legacy_image_times_across_formats(self):
+        self.add_capture("z_older", "short_video", 1795300000, "2026-11-01T12:00:00Z")
+        self.add_capture("legacy", "full_video", 1795000000)
+        self.add_capture("a_newest", "short_video", 1790000000, "2026-11-22T12:00:00+06:00")
+        self.assertEqual([record["record_id"] for record in server.api_records()],
+                         ["a_newest", "legacy", "z_older"])
+
+    def test_deleting_selected_frames_preserves_others_and_import_history(self):
+        for record_id in ("keep", "remove_a", "remove_b"):
+            coll = self.add_capture(record_id, "full_video", 1795000000, "2026-11-19T12:00:00Z")
+        overrides = coll / "curation" / "annotation_overrides.json"
+        server.write_json(overrides, {record_id: {"notes": record_id} for record_id in ("keep", "remove_a", "remove_b")})
+        for record_id in ("remove_a", "remove_b"):
+            detection = coll / "curation" / "detections" / f"{record_id}.json"
+            server.write_json(detection, {})
+            self.assertTrue(server.api_delete_record("youtube", "tablet", "full_video", record_id)["success"])
+            self.assertFalse((coll / "images" / f"{record_id}.png").exists())
+            self.assertFalse((coll / "accessibility" / f"{record_id}.json").exists())
+            self.assertFalse(detection.exists())
+        self.assertEqual([record["record_id"] for record in server.api_records()], ["keep"])
+        self.assertEqual(list(json.loads(overrides.read_text())), ["keep"])
+        self.assertEqual(sync._load_history().discarded_record_ids, {"remove_a", "remove_b"})
+
+    def test_manual_state_survives_annotation_save_and_exports_with_verified_checksums(self):
+        original = "playing_controls_visible"
+        corrected = "paused_controls_visible"
+        coll = self.add_capture("short", "short_video", 1795000000, capture_state=original)
+        Image.new("RGB", (160, 180)).save(coll / "images" / "short.png")
+        raw = coll / "annotations.jsonl"
+        before = raw.read_bytes()
+        args = ("youtube", "tablet", "short_video", "short")
+        value = server.api_update_capture_state(*args, server.CaptureStateUpdate(capture_state=corrected))
+        self.assertEqual(value, {"capture_state": corrected, "capture_state_edited": True})
+        record, = server.api_records()
+        self.assertEqual(record["capture_state"], corrected)
+        self.assertFalse(record["is_curated"])
+        server.api_curate(*args, server.CuratePayload(annotations=[], status="approved"))
+        record, = server.api_records()
+        self.assertEqual(record["capture_state"], corrected)
+        self.assertEqual(record["curation_status"], "approved")
+        self.assertEqual(raw.read_bytes(), before)
+
+        archive = coll.parent / "handover.zip"
+        package_handover(str(coll), str(archive))
+        prefix = "youtube/tablet/short_video/collected/"
+        with ZipFile(archive) as zip_file:
+            exported = json.loads(zip_file.read(prefix + "annotations.jsonl"))
+            self.assertEqual(exported["context"]["capture_state"], corrected)
+            self.assertEqual(exported["context"]["original_capture_state"], original)
+            for line in zip_file.read(prefix + "SHA256SUMS.txt").decode().splitlines():
+                checksum, path = line.split("  ", 1)
+                self.assertEqual(hashlib.sha256(zip_file.read(prefix + path)).hexdigest(), checksum)
+        self.assertEqual(raw.read_bytes(), before)
+        self.assertEqual((coll / "SHA256SUMS.txt").read_text().split()[0], hashlib.sha256(before).hexdigest())
+
+        server.api_update_capture_state(*args, server.CaptureStateUpdate(capture_state=original))
+        record, = server.api_records()
+        self.assertFalse(record["capture_state_edited"])
+        self.assertEqual(record["capture_state"], original)
+        self.assertEqual(record["curation_status"], "approved")
+
+    def test_physical_device_views_assignment_and_handover_stay_separate(self):
+        first, second = (sync.physical_device_key(serial) for serial in ("first", "second"))
+        self.add_capture("first_capture", "short_video", 1795000000, device_key=first)
+        self.assertEqual(server.api_records(second), [])
+        coll = self.add_capture("second_capture", "short_video", 1795000000, device_key=second)
+        self.add_capture("legacy", "short_video", 1795000000)
+        overrides = coll / "curation" / "annotation_overrides.json"
+        server.write_json(overrides, {"legacy": {"curated_annotations": [], "status": "approved"},
+                                      "first_capture": {"notes": "Private to first device"}})
+        prefix = "youtube/tablet/short_video/collected/"
+        reference = server.FrameReference(platform="youtube", device="tablet", content_format="short_video", record_id="legacy")
+        request = server.AssignDeviceRequest(device_key=second, frames=[reference])
+        with patch.object(server, "get_connected_device", return_value={"connected": True, "device_key": first}):
+            with self.assertRaises(HTTPException):
+                server.api_assign_captures(request)
+        with patch.object(server, "get_connected_device", return_value={"connected": True, "device_key": second}):
+            self.assertEqual(server.api_assign_captures(request)["assigned"], 1)
+            self.assertEqual(server.api_assign_captures(request)["assigned"], 0)
+        self.assertEqual(server.api_records(sync.UNASSIGNED_DEVICE), [])
+        self.assertEqual({row["record_id"] for row in server.api_records(first)}, {"first_capture"})
+        captured = {row["record_id"]: row for row in server.api_records(second)}
+        self.assertEqual(set(captured), {"second_capture", "legacy"})
+        self.assertEqual(captured["legacy"]["curation_status"], "approved")
+        self.assertIsNone(server.load_record(coll, "legacy")["context"].get("device_key"))
+
+        for record_id in ("first_capture", "second_capture", "legacy"):
+            server.write_json(coll / "accessibility" / f"{record_id}.json", {"record_id": record_id})
+            sync._append_record(coll / "curation" / "annotation_audit.jsonl", {"record_id": record_id})
+        archive = coll.parent / "second.zip"
+        package_handover(str(coll), str(archive), device_key=second)
+        with ZipFile(archive) as export:
+            self.assertTrue(all("first_capture" not in name for name in export.namelist()))
+            for filename in ("annotations.jsonl", "curation/annotation_overrides.json", "curation/annotation_audit.jsonl", "SHA256SUMS.txt"):
+                self.assertNotIn("first_capture", export.read(prefix + filename).decode())
+            records = [json.loads(line) for line in export.read(prefix + "annotations.jsonl").splitlines()]
+            self.assertTrue(all(row["context"]["device_key"] == second for row in records))
 
 
 if __name__ == "__main__":

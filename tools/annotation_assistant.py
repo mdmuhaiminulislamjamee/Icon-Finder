@@ -15,7 +15,8 @@ import threading
 from tools.annotation_quality import (accessibility_proposals, box_iou, clean_annotations, youtube_player_box,
                                       youtube_shorts_toolbar_box)
 from tools.annotation_geometry import (FULLSCREEN_GLYPHS, PLAYBACK_GLYPHS, POLICY_VERSION, TRACK_CLASSES, geometry_policy,
-                                       geometry_proposals, localize_control, localize_shorts_playback, localize_shorts_speaker,
+                                       geometry_proposals, is_shorts_sound, localize_control, localize_shorts_playback,
+                                       localize_shorts_search, localize_shorts_speaker,
                                        localize_timeline, needs_visual_geometry, valid_box, visible_neighbors)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -289,41 +290,63 @@ def _shorts_toolbar_controls(rgb, toolbar, proposals):
     left, top, right, bottom = toolbar
     pitch = bottom-top
     search_x, row_y = right-1.5*pitch, (top+bottom)/2
-    # The visible Search glyph confirms the right-aligned Shorts toolbar layout.
-    if not any(abs((x+edge)/2-search_x) <= .18*pitch and abs((y+base)/2-row_y) <= .18*pitch
-               for item in proposals if item["class"] == "search" and valid_box(item.get("visible_content_xyxy"))
-               for x, y, edge, base in [item["visible_content_xyxy"]]):
-        return []
-
     def slot(center):
         radius = .38*pitch
         return [round(max(left, center-radius)), round(row_y-radius),
                 round(min(right, center+radius)), round(row_y+radius)]
 
-    speaker_region = slot(search_x-pitch)
-    if not valid_box(speaker_region, (rgb.shape[1], rgb.shape[0])):
+    size = (rgb.shape[1], rgb.shape[0])
+    search_region = slot(search_x)
+    if not valid_box(search_region, size):
         return []
-    speaker = localize_shorts_speaker(rgb, speaker_region)
+    search = localize_shorts_search(rgb, search_region)
+    # Keep the established accessibility-based anchor for variants with a
+    # disconnected magnifier handle. Removing a speaker requires a verified ring.
+    anchored = any(abs((x+edge)/2-search_x) <= .18*pitch and abs((y+base)/2-row_y) <= .18*pitch
+                   for item in proposals if item["class"] == "search" and valid_box(item.get("visible_content_xyxy"))
+                   for x, y, edge, base in [item["visible_content_xyxy"]])
+    if search is None and not anchored:
+        return []
+    speaker_region = slot(search_x-pitch)
+    speaker = localize_shorts_speaker(rgb, speaker_region) if valid_box(speaker_region, size) else None
     menu, _ = localize_control(rgb, {"class": "more_options", "xyxy": slot(search_x+pitch),
                                      "ellipsis_orientation": "horizontal", "source": "studio_shorts_toolbar",
                                      "visible_evidence": "Three horizontal dots in the Shorts toolbar"})
-    return [dict(item, geometry_source="pixel_shorts_toolbar") for item in (speaker, menu) if item]
+    return [dict(item, geometry_source="pixel_shorts_toolbar") for item in (search, speaker, menu) if item]
 
 
 def _prefer_shorts_toolbar(proposals, existing, toolbar, verified):
     """Prefer measured toolbar glyphs and retire older pending boxes in the same slot."""
     superseded = []
+    if not verified:
+        return proposals, superseded
+
+    volume_classes = {"volume_on", "volume_muted"}
+
+    def in_row(item):
+        x, y, right, bottom = item["xyxy"]
+        return toolbar[0] <= (x+right)/2 <= toolbar[2] and toolbar[1] <= (y+bottom)/2 <= toolbar[3]
+
+    verified_classes = {item["class"] for item in verified}
+    if "search" in verified_classes and not verified_classes & volume_classes:
+        # Some Shorts have no speaker at all. A stale accessible "Unmute"
+        # region can still point to the left of the real toolbar actions.
+        def ghost_volume(item):
+            return item["class"] in volume_classes and in_row(item)
+
+        superseded.extend(_box_reference(item) for item in existing if item.get("review_required") and ghost_volume(item))
+        proposals = [item for item in proposals if not ghost_volume(item)]
+
     for item in verified:
         cls = item["class"]
-        classes = {cls} if cls == "more_options" else {"volume_on", "volume_muted"}
+        classes = volume_classes if cls in volume_classes else {cls}
         identifier = "id.reel_more_button" if cls == "more_options" else "id.elements.button"
 
         def same_slot(other):
             if other["class"] not in classes:
                 return False
-            x, y, right, bottom = other["xyxy"]
-            in_row = toolbar[0] <= (x+right)/2 <= toolbar[2] and toolbar[1] <= (y+bottom)/2 <= toolbar[3]
-            return _same_visible_box(item, other) or (other.get("resource_id") == identifier and in_row)
+            return _same_visible_box(item, other) or (in_row(other) and
+                    (cls == "search" or other.get("resource_id") == identifier))
 
         def current(other):
             return other["class"] == cls and max(abs(a-b) for a, b in zip(other["xyxy"], item["xyxy"])) <= 1
@@ -388,7 +411,8 @@ def suggest(image_path, raw_record, existing, data_root, platform, content_forma
                         # Associate the visible thumb with its actual track above.
                         continue
                     elif (policy in {"icon_only", "visible_button", "visible_toggle", "text_and_icon", "text_button"}
-                          or (policy == "artwork" and candidate.get("visual_xyxy")) or candidate.get("visibility_unconfirmed")):
+                          or (policy == "artwork" and (candidate.get("visual_xyxy") or is_shorts_sound(candidate)))
+                          or candidate.get("visibility_unconfirmed")):
                         visual, reason = localize_control(rgb, candidate, exclusions=visible_neighbors(existing + matched, candidate, image_size))
                         if visual is None:
                             for diagnostic in diagnostics:

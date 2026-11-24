@@ -1,6 +1,22 @@
 // MediaControl Studio Dashboard Client
 
 let allRecords = [];
+let visibleRecords = [];
+let recordsRequest = 0;
+let recordsDeviceKey = null;
+let activeDevice = null;
+let lastDevice = null;
+let deviceRequest = 0;
+let assigningFrames = false;
+let autoDeviceUdid;
+let packageDeviceKey;
+const selectedFrameKeys = new Set();
+const savingCaptureStates = new Map();
+let deletingFrames = false;
+const FULLSCREEN_CAPTURE_STATES = new Map([
+  ["fullscreen_on", "Full Screen On"],
+  ["fullscreen_off", "Full Screen Off"],
+]);
 let activeRecord = null;
 let currentAnnotations = [];
 let currentProposals = [];
@@ -60,9 +76,8 @@ let drawStartX = 0;
 let drawStartY = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
-  initDevicePolling();
-  loadRecords();
   setupEventListeners();
+  initDevicePolling();
   initCanvas();
   loadAnnotationClasses();
 });
@@ -168,24 +183,43 @@ function initDevicePolling() {
 }
 
 async function checkDevice() {
+  const request = ++deviceRequest;
   try {
     const res = await fetch("/api/device");
     const data = await res.json();
+    if (request !== deviceRequest) return;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const pill = document.getElementById("device-pill");
     const text = document.getElementById("device-text");
+    const previous = activeDevice;
 
-    if (data.connected) {
+    activeDevice = data.connected && data.device_key ? data : null;
+    if (activeDevice) {
       pill.className = "device-pill connected";
       text.textContent = `Connected: ${data.name} (${data.model})`;
+      if (lastDevice?.device_key !== activeDevice.device_key) {
+        document.getElementById("gallery-device").value = "connected";
+      }
+      lastDevice = activeDevice;
     } else {
       pill.className = "device-pill disconnected";
       text.textContent = "No iOS Device Connected";
-      if (isAutoCapturing) {
-        stopAutoCapture();
-      }
     }
+    if (previous?.device_key !== activeDevice?.device_key) {
+      if (isAutoCapturing) stopAutoCapture();
+      if (previous && isStreaming) stopStream();
+    }
+    const picker = document.getElementById("gallery-device");
+    if (picker.options[0]) {
+      picker.options[0].textContent = lastDevice
+        ? `${lastDevice.name} (${lastDevice.model})${activeDevice ? "" : " · Disconnected"}`
+        : "Connected Device";
+    }
+    if (recordsDeviceKey !== galleryDeviceKey()) await loadRecords();
+    else updateGallerySelection();
   } catch (err) {
     console.error("Device check failed:", err);
+    if (request === deviceRequest && recordsDeviceKey === null) await loadRecords();
   }
 }
 
@@ -361,7 +395,7 @@ async function triggerSingleCapture() {
     const res = await fetch("/api/capture", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ platform, device, content_format, capture_state }),
+      body: JSON.stringify({ platform, device, content_format, capture_state, udid: activeDevice?.udid }),
     });
     const data = await res.json();
 
@@ -386,6 +420,11 @@ async function triggerSingleCapture() {
 
 // Continuous Auto-Capture Loop
 function startAutoCapture() {
+  if (!activeDevice) {
+    alert("Connect an iOS device before starting auto-capture.");
+    return;
+  }
+  autoDeviceUdid = activeDevice.udid;
   isAutoCapturing = true;
   autoSessionCount = 0;
 
@@ -426,7 +465,7 @@ async function runAutoCaptureIteration() {
     const res = await fetch("/api/capture", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ platform, device, content_format, capture_state }),
+      body: JSON.stringify({ platform, device, content_format, capture_state, udid: autoDeviceUdid }),
     });
     const data = await res.json();
 
@@ -469,7 +508,10 @@ async function syncFromDevice() {
   btn.innerHTML = `<span class="icon">⏳</span> Syncing...`;
 
   try {
-    const res = await fetch("/api/device/sync", { method: "POST" });
+    const res = await fetch("/api/device/sync", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({udid: activeDevice?.udid}),
+    });
     const data = await res.json();
     if (res.ok && data.success) {
       const imported = data.synced_records ?? data.synced_images ?? 0;
@@ -497,14 +539,121 @@ async function syncFromDevice() {
 // -------------------------------------------------------------
 // 4. Dataset Records Loading & Filtering
 // -------------------------------------------------------------
+function galleryDeviceKey() {
+  if (document.getElementById("gallery-device").value === "unassigned") return "unassigned";
+  return lastDevice?.device_key || "unassigned";
+}
+
 async function loadRecords() {
+  const request = ++recordsRequest;
+  const scope = galleryDeviceKey();
+  if (scope !== recordsDeviceKey) {
+    if (activeRecord && !editorDirty) closeEditor(true);
+    allRecords = [];
+    selectedFrameKeys.clear();
+    recordsDeviceKey = scope;
+    renderGallery();
+  }
   try {
-    const res = await fetch("/api/records");
-    allRecords = await res.json();
+    const res = await fetch(`/api/records?device_key=${encodeURIComponent(scope)}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const records = await res.json();
+    if (request !== recordsRequest) return;
+    allRecords = records;
     renderGallery();
   } catch (err) {
     console.error("Failed to load records:", err);
+    if (request === recordsRequest && !allRecords.length) recordsDeviceKey = null;
   }
+}
+
+function framePath(record) {
+  return [record.platform, record.device, record.content_format, record.record_id]
+    .map(encodeURIComponent).join("/");
+}
+
+function captureStatePicker(record) {
+  const key = framePath(record);
+  const saving = savingCaptureStates.get(key);
+  const state = saving ?? record.capture_state ?? "unknown";
+  // Reuse the Capture Station labels and options.
+  const states = Array.from(document.getElementById("cap-state").options);
+  const placeholder = states.some((option) => option.value === state) ? "" :
+    `<option selected disabled value="${escapeHtml(state)}">${escapeHtml(state === "unknown" ? "Unknown" : state.replaceAll("_", " "))}</option>`;
+  const options = states.map((option) =>
+    `<option value="${escapeHtml(option.value)}"${option.value === state ? " selected" : ""}>${escapeHtml(option.text)}</option>`
+  ).join("");
+  return `
+    <div class="frame-capture-state">
+      <label>
+        <span>Capture State</span>
+        <select class="select-sm frame-capture-select" data-frame-path="${escapeHtml(key)}"
+          aria-label="Capture State for ${escapeHtml(record.record_id)}"${deletingFrames || saving ? " disabled" : ""}>
+          ${placeholder}${options}
+        </select>
+      </label>
+      <small role="status">${saving ? "Saving…" : record.capture_state_edited ? "State saved" : ""}</small>
+    </div>`;
+}
+
+async function saveFrameCaptureState(select) {
+  const key = select.dataset.framePath;
+  const record = allRecords.find((item) => framePath(item) === key);
+  if (deletingFrames || !record || savingCaptureStates.has(key) || select.value === record.capture_state) return;
+  const state = select.value;
+  savingCaptureStates.set(key, state);
+  select.disabled = true;
+  select.closest(".frame-capture-state").querySelector("[role=status]").textContent = "Saving…";
+  let saved = false;
+  try {
+    const response = await fetch(`/api/capture-state/${key}`, {
+      method: "PATCH", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({capture_state: state}),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : `HTTP ${response.status}`);
+    const latestRecord = allRecords.find((item) => framePath(item) === key);
+    if (latestRecord) {
+      latestRecord.capture_state = result.capture_state;
+      latestRecord.capture_state_edited = result.capture_state_edited;
+    }
+    saved = true;
+  } catch (err) {
+    alert("Could not save the frame’s Capture State. " + err.message);
+  } finally {
+    savingCaptureStates.delete(key);
+    renderGallery();
+  }
+  if (saved) await loadRecords();
+}
+
+function updateGallerySelection() {
+  const count = selectedFrameKeys.size;
+  document.getElementById("gallery-selection-count").textContent = `${count} selected`;
+  document.getElementById("btn-select-visible").disabled = deletingFrames || count === visibleRecords.length;
+  document.getElementById("btn-clear-selection").disabled = deletingFrames || !count;
+  const button = document.getElementById("btn-delete-selected");
+  button.disabled = deletingFrames || !count;
+  button.textContent = deletingFrames ? "Deleting…" : "Delete Selected";
+  const assign = document.getElementById("btn-assign-device");
+  const canAssign = galleryDeviceKey() === "unassigned" && Boolean(activeDevice);
+  assign.classList.toggle("hidden", !canAssign);
+  assign.disabled = !canAssign || !count || deletingFrames || assigningFrames;
+  assign.textContent = assigningFrames ? "Assigning…" : "Assign to Connected Device";
+  for (const checkbox of document.getElementById("gallery-grid").querySelectorAll(".frame-select")) {
+    checkbox.checked = selectedFrameKeys.has(checkbox.value);
+    checkbox.disabled = deletingFrames;
+  }
+  for (const select of document.getElementById("gallery-grid").querySelectorAll(".frame-capture-select")) {
+    select.disabled = deletingFrames || savingCaptureStates.has(select.dataset.framePath);
+  }
+}
+
+function selectVisibleFrames(select) {
+  if (deletingFrames) return;
+  selectedFrameKeys.clear();
+  if (select) visibleRecords.forEach((record) => selectedFrameKeys.add(framePath(record)));
+  updateGallerySelection();
 }
 
 function renderGallery() {
@@ -536,11 +685,21 @@ function renderGallery() {
     return true;
   });
 
+  visibleRecords = filtered;
+  const visibleKeys = new Set(filtered.map(framePath));
+  for (const key of selectedFrameKeys) {
+    if (!visibleKeys.has(key)) selectedFrameKeys.delete(key);
+  }
   countBadge.textContent = `${filtered.length} frames (${allRecords.length} total)`;
 
   if (filtered.length === 0) {
+    document.getElementById("gallery-empty-message").textContent = allRecords.length
+      ? "No captures match the current filters."
+      : galleryDeviceKey() === "unassigned" ? "There are no previous captures to assign."
+        : "Capture or import an image from this device to populate its gallery.";
     grid.innerHTML = "";
     emptyState.classList.remove("hidden");
+    updateGallerySelection();
     return;
   }
   emptyState.classList.add("hidden");
@@ -554,10 +713,14 @@ function renderGallery() {
 
       const boxCount = recordAnnotations(r).length;
       const hasSkipAd = recordAnnotations(r).some((a) => a.class === "skip_ad");
+      const fullscreenState = FULLSCREEN_CAPTURE_STATES.get(r.capture_state);
       const orientationLabel = r.orientation === "landscape" ? "Landscape 🔄" : "Portrait 📱";
 
       return `
       <div class="frame-card">
+        <label class="frame-select-label" title="Select frame">
+          <input type="checkbox" class="frame-select" value="${escapeHtml(framePath(r))}" aria-label="Select ${escapeHtml(r.record_id)}">
+        </label>
         <div class="frame-thumb-box" onclick="openEditor('${r.record_id}')">
           <img src="${r.image_url}" class="frame-thumb" loading="lazy" alt="${r.record_id}" />
           ${statusBadge}
@@ -571,7 +734,9 @@ function renderGallery() {
             <span class="badge">${r.content_format === "short_video" ? "Shorts" : "Full Video"}</span>
             <span class="badge">${orientationLabel}</span>
             ${hasSkipAd ? '<span class="badge badge-skip-ad">Skip Ad</span>' : ""}
+            ${fullscreenState ? `<span class="badge">${fullscreenState}</span>` : ""}
           </div>
+          ${captureStatePicker(r)}
           <div class="frame-actions">
             <button class="btn btn-xs btn-primary btn-block" onclick="openEditor('${r.record_id}')">
               ✏️ Inspect & Curate
@@ -585,6 +750,7 @@ function renderGallery() {
     `;
     })
     .join("");
+  updateGallerySelection();
 }
 
 // -------------------------------------------------------------
@@ -1055,26 +1221,43 @@ async function saveCuration() {
 }
 
 async function deleteFrame(platform, device, content_format, recordId) {
-  if (
-    !confirm(
-      `Are you sure you want to delete ${recordId}? This removes the image and annotation records.`
-    )
-  )
-    return;
+  await deleteGalleryFrames([{platform, device, content_format, record_id: recordId}]);
+}
 
+async function deleteGalleryFrames(records) {
+  if (deletingFrames || !records.length) return;
+  const target = records.length === 1 ? records[0].record_id : `${records.length} selected frames`;
+  if (!confirm(`Delete ${target} from the local dataset? This removes the associated images and annotations.`)) return;
+
+  deletingFrames = true;
+  updateGallerySelection();
+  const deleted = new Set();
+  const failures = [];
   try {
-    const res = await fetch(
-      `/api/record/${platform}/${device}/${content_format}/${recordId}`,
-      { method: "DELETE" }
-    );
-    if (res.ok) {
-      if (activeRecord && activeRecord.record_id === recordId) {
-        closeEditor(true);
+    for (const record of records) {
+      const key = framePath(record);
+      try {
+        const res = await fetch(`/api/record/${key}`, {method: "DELETE"});
+        if (!res.ok) {
+          const error = await res.json().catch(() => ({}));
+          throw new Error(typeof error.detail === "string" ? error.detail : `HTTP ${res.status}`);
+        }
+        deleted.add(key);
+        selectedFrameKeys.delete(key);
+        if (activeRecord && framePath(activeRecord) === key) closeEditor(true);
+      } catch (err) {
+        failures.push(`${record.record_id}: ${err.message}`);
       }
-      loadRecords();
     }
-  } catch (err) {
-    alert("Failed to delete record: " + err.message);
+    allRecords = allRecords.filter((record) => !deleted.has(framePath(record)));
+    renderGallery();
+    await loadRecords();
+  } finally {
+    deletingFrames = false;
+    updateGallerySelection();
+  }
+  if (failures.length) {
+    alert(`Deleted ${deleted.size} of ${records.length} frames. ${failures.length} could not be confirmed.\n${failures[0]}`);
   }
 }
 
@@ -1084,6 +1267,13 @@ async function deleteFrame(platform, device, content_format, recordId) {
 function openPackageModal() {
   document.getElementById("package-modal").classList.remove("hidden");
   document.getElementById("pkg-result").classList.add("hidden");
+  const scope = galleryDeviceKey();
+  packageDeviceKey = scope;
+  document.getElementById("pkg-device-scope").textContent = scope === "unassigned"
+    ? "Previous Captures" : `${lastDevice.name} (${lastDevice.model})`;
+  if (scope !== "unassigned" && ["iPhone", "iPad"].includes(lastDevice.device_class)) {
+    document.getElementById("pkg-device").value = lastDevice.device_class === "iPhone" ? "phone" : "tablet";
+  }
 }
 
 function closePackageModal() {
@@ -1103,7 +1293,7 @@ async function buildPackage() {
     const res = await fetch("/api/package", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ platform, device, content_format }),
+      body: JSON.stringify({ platform, device, content_format, device_key: packageDeviceKey ?? galleryDeviceKey() }),
     });
     const data = await res.json();
 
@@ -1129,11 +1319,37 @@ async function buildPackage() {
 // -------------------------------------------------------------
 // Setup Event Listeners
 // -------------------------------------------------------------
+async function assignSelectedCaptures() {
+  const target = activeDevice;
+  const frames = visibleRecords.filter((record) => selectedFrameKeys.has(framePath(record)))
+    .map(({platform, device, content_format, record_id}) => ({platform, device, content_format, record_id}));
+  if (!target || galleryDeviceKey() !== "unassigned" || !frames.length || assigningFrames || deletingFrames) return;
+  if (!confirm(`Assign ${frames.length} selected capture(s) to ${target.name} (${target.model})? Confirm these frames came from this device.`)) return;
+  assigningFrames = true;
+  updateGallerySelection();
+  try {
+    const response = await fetch("/api/device/assign-captures", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({device_key: target.device_key, frames}),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(typeof result.detail === "string" ? result.detail : `HTTP ${response.status}`);
+    if (activeDevice?.device_key === target.device_key) document.getElementById("gallery-device").value = "connected";
+  } catch (err) {
+    alert("Could not assign all selected captures. " + err.message);
+  } finally {
+    assigningFrames = false;
+    await loadRecords();
+  }
+}
+
 function setupEventListeners() {
-  document.getElementById("btn-refresh").addEventListener("click", () => {
-    checkDevice();
-    loadRecords();
+  document.getElementById("btn-refresh").addEventListener("click", async () => {
+    await checkDevice();
+    await loadRecords();
   });
+  document.getElementById("gallery-device").addEventListener("change", loadRecords);
+  document.getElementById("btn-assign-device").addEventListener("click", assignSelectedCaptures);
 
   const syncBtn = document.getElementById("btn-sync-device");
   if (syncBtn) {
@@ -1172,6 +1388,20 @@ function setupEventListeners() {
   document.getElementById("btn-open-package-modal").addEventListener("click", openPackageModal);
 
   document.getElementById("btn-build-package").addEventListener("click", buildPackage);
+
+  document.getElementById("gallery-grid").addEventListener("change", (event) => {
+    const input = event.target;
+    if (input.classList.contains("frame-capture-select")) return saveFrameCaptureState(input);
+    if (deletingFrames || !input.classList.contains("frame-select")) return;
+    if (input.checked) selectedFrameKeys.add(input.value);
+    else selectedFrameKeys.delete(input.value);
+    updateGallerySelection();
+  });
+  document.getElementById("btn-select-visible").addEventListener("click", () => selectVisibleFrames(true));
+  document.getElementById("btn-clear-selection").addEventListener("click", () => selectVisibleFrames(false));
+  document.getElementById("btn-delete-selected").addEventListener("click", () => {
+    deleteGalleryFrames(visibleRecords.filter((record) => selectedFrameKeys.has(framePath(record))));
+  });
 
   // Filters
   ["filter-platform", "filter-format", "filter-orientation", "filter-class", "filter-status"].forEach((id) => {

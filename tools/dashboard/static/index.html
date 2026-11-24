@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MediaControl Studio — iOS Dataset & Curation Dashboard</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -147,6 +147,8 @@
                 <option value="paused_controls_visible">Paused &bull; Controls Visible</option>
                 <option value="ad_playing_skip_available">Ad Playing &bull; Skip Ad Button</option>
                 <option value="playing_muted">Playing &bull; Volume Muted</option>
+                <option value="fullscreen_on">Full Screen On</option>
+                <option value="fullscreen_off">Full Screen Off</option>
               </select>
             </div>
           </div>
@@ -209,6 +211,13 @@
         <!-- Filter & Search Bar -->
         <div class="filters-bar">
           <div class="filter-group">
+            <label for="gallery-device">Gallery</label>
+            <select id="gallery-device" class="select-sm">
+              <option value="connected">Connected Device</option>
+              <option value="unassigned">Previous Captures</option>
+            </select>
+          </div>
+          <div class="filter-group">
             <label>Platform:</label>
             <select id="filter-platform" class="select-sm">
               <option value="all">All Platforms</option>
@@ -268,6 +277,14 @@
         </div>
       </div>
 
+      <div class="gallery-selection" role="group" aria-label="Frame selection">
+        <button type="button" class="btn btn-sm btn-secondary" id="btn-select-visible" disabled>Select All Visible</button>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-clear-selection" disabled>Clear Selection</button>
+        <button type="button" class="btn btn-sm btn-secondary hidden" id="btn-assign-device" disabled>Assign to Connected Device</button>
+        <span id="gallery-selection-count" role="status">0 selected</span>
+        <button type="button" class="btn btn-sm btn-danger" id="btn-delete-selected" disabled>Delete Selected</button>
+      </div>
+
       <!-- Gallery Grid -->
       <div id="gallery-grid" class="gallery-grid">
         <!-- Rendered dynamically via JavaScript -->
@@ -275,7 +292,7 @@
       <div id="empty-state" class="empty-state hidden">
         <span class="empty-icon">📭</span>
         <h3>No captured frames found</h3>
-        <p>Take a screenshot above or copy your <code>data</code> folder from your iPad to populate the library.</p>
+        <p id="gallery-empty-message">Capture or import an image to populate this gallery.</p>
       </div>
     </section>
 
@@ -408,6 +425,7 @@
       </div>
       <div class="modal-body">
         <p>This will compute cryptographic <strong>SHA256 checksums</strong>, compile annotation counts, and build a clean ZIP package ready to send to your ML training engineer.</p>
+        <p>Gallery <strong id="pkg-device-scope"></strong></p>
         
         <div class="form-row">
           <div class="form-group">
@@ -451,6 +469,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

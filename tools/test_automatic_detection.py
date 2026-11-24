@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 import numpy as np
 from fastapi import HTTPException
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from tools import annotation_assistant as assistant
 from tools.annotation_geometry import inside_track, localize_timeline, track_box
@@ -345,6 +345,169 @@ class AutomaticRecoveryTests(unittest.TestCase):
                     self.assertEqual(manual["superseded_proposals"], [
                         {"class": "more_options", "xyxy": old["xyxy"]} for old in (wrong_menu, wide_menu)
                     ])
+
+    def test_shorts_recover_shifted_search_and_remove_ghost_mute(self):
+        image = Image.new("RGB", (640, 400), "#608b13")
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((523, 41, 544, 62), outline="white", width=2)
+        draw.line((541, 58, 549, 67), fill="white", width=2)
+        for x in (590, 598, 606):
+            draw.ellipse((x, 52, x+4, 56), fill="white")
+        image.save(self.image_path)
+        ghost = [46, 24, 78, 81]
+        self.snapshot.update(image_sha256=hashlib.sha256(self.image_path.read_bytes()).hexdigest(), elements=[
+            {"identifier": "eml.top_bar", "xyxy": [36, 22, 632, 86], "visible": True},
+            {"label": "Search", "xyxy": [583, 43, 617, 65], "visible": True},
+            {"identifier": "id.reel_more_button", "label": "More actions", "xyxy": [583, 43, 617, 65], "visible": True},
+            {"identifier": "id.elements.button", "label": "Unmute video", "xyxy": [36, 22, 100, 86],
+             "visible": False, "visual_xyxy": ghost},
+        ])
+        self.snapshot_path.write_text(json.dumps(self.snapshot), encoding="utf-8")
+        previous = {"class": "volume_muted", "resource_id": "id.elements.button", "source": "ios_xctest_accessibility",
+                    "xyxy": ghost, "visual_xyxy": ghost, "review_required": True}
+        result = server.api_detect(*self.args, server.SuggestPayload(annotations=[previous]))
+        found = {item["class"]: item for item in result["proposals"]}
+        self.assertEqual(set(found), {"search", "more_options"})
+        self.assertEqual(found["search"]["geometry_source"], "pixel_shorts_toolbar")
+        self.assertLess(found["search"]["xyxy"][2], found["more_options"]["xyxy"][0])
+        self.assertIn({"class": "volume_muted", "xyxy": ghost}, result["superseded_proposals"])
+
+    def test_shorts_comments_and_save_exclude_bright_background_and_captions(self):
+        image = Image.new("RGB", (640, 400), "#608b13")
+        draw = ImageDraw.Draw(image)
+        # A pale area joins the bubble to a similarly colored object in a broad mask.
+        draw.rectangle((596, 174, 636, 253), fill=(204, 204, 204))
+        outline = [(558, 161), (588, 161), (592, 165), (592, 189), (588, 192),
+                   (575, 192), (566, 199), (566, 192), (558, 192), (554, 188), (554, 165)]
+        draw.line(outline + outline[:1], fill="white", width=3, joint="curve")
+        draw.line((563, 173, 583, 173), fill="white", width=3)
+        draw.line((563, 180, 576, 180), fill="white", width=3)
+        draw.line((592, 182, 596, 182), fill=(204, 204, 204), width=2)
+        draw.line([(556, 283), (590, 283), (590, 319), (573, 310), (556, 319), (556, 283)],
+                  fill="white", width=3, joint="curve")
+        for text, center_y in (("2,793", 205), ("Save", 327)):
+            draw.text((549, center_y), text, font=ImageFont.load_default(size=23),
+                      fill="white", stroke_width=3, stroke_fill="black")
+        image.save(self.image_path)
+        self.snapshot.update(image_sha256=hashlib.sha256(self.image_path.read_bytes()).hexdigest(), elements=[
+            {"identifier": "id.reel_comment_button", "label": "View 2,793 comments", "frame": [512, 140, 128, 120], "visible": True},
+            {"label": "Save", "frame": [512, 260, 128, 120], "visible": True},
+        ])
+        self.snapshot_path.write_text(json.dumps(self.snapshot), encoding="utf-8")
+        found = {item["class"]: item for item in self.detect()["proposals"]}
+        self.assertEqual(set(found), {"comments", "save"})
+        self.assertEqual(found["comments"]["geometry_source"], "pixel_shorts_comment")
+        self.assertEqual(found["save"]["geometry_source"], "pixel_shorts_save")
+        self.assertLessEqual(found["comments"]["xyxy"][3], 208)
+        self.assertLessEqual(found["save"]["xyxy"][3], 329)
+
+    def test_shorts_comments_distinguish_the_bubble_from_the_outlined_count(self):
+        self.snapshot["elements"] = [
+            {"identifier": "id.reel_comment_button", "label": "View 475 comments",
+             "frame": [510, 205, 128, 120], "visible": True},
+        ] * 2
+        for with_bubble in (True, False):
+            with self.subTest(with_bubble=with_bubble):
+                image = Image.new("RGB", (640, 400), (116, 139, 62))
+                draw = ImageDraw.Draw(image)
+                if with_bubble:
+                    outline = [(558, 226), (588, 226), (592, 230), (592, 254), (588, 257),
+                               (575, 257), (566, 264), (566, 257), (558, 257), (554, 253), (554, 230)]
+                    draw.line(outline + outline[:1], fill="white", width=3, joint="curve")
+                    draw.line((563, 238, 583, 238), fill="white", width=3)
+                    draw.line((563, 245, 576, 245), fill="white", width=3)
+                draw.text((550, 268), "475", font=ImageFont.load_default(size=24),
+                          fill="white", stroke_width=3, stroke_fill="black")
+                image.save(self.image_path)
+                self.snapshot["image_sha256"] = hashlib.sha256(self.image_path.read_bytes()).hexdigest()
+                self.snapshot_path.write_text(json.dumps(self.snapshot), encoding="utf-8")
+                comments = [box for box in self.detect()["proposals"] if box["class"] == "comments"]
+                self.assertEqual(len(comments), int(with_bubble))
+                if with_bubble:
+                    box = comments[0]
+                    self.assertEqual(box["geometry_source"], "pixel_shorts_comment")
+                    left, top, right, bottom = box["xyxy"]
+                    self.assertTrue(left < 554 < 592 < right)
+                    self.assertTrue(top < 226 < 264 < bottom <= 275)
+
+    def test_shorts_like_uses_the_heart_and_repairs_a_pending_count_box(self):
+        interaction = [510, 205, 638, 325]
+        self.snapshot["elements"] = [
+            {"identifier": "id.reel_like_button", "label": "like this video along with 516 thousand other people",
+             "frame": [510, 205, 128, 120], "visible": True},
+        ] * 2
+        stale_box = [542, 276, 610, 302]
+        stale = {"class": "like", "xyxy": stale_box, "visual_xyxy": stale_box,
+                 "interaction_xyxy": interaction, "resource_id": "id.reel_like_button",
+                 "source": "studio_accessibility_matcher", "geometry_source": "pixel_components",
+                 "geometry_policy": "icon_only", "geometry_policy_version": server.POLICY_VERSION,
+                 "review_required": True}
+        heart = [(554, 239), (555, 233), (559, 228), (565, 227), (571, 229), (574, 232),
+                 (577, 229), (583, 227), (589, 228), (593, 233), (594, 239), (592, 247),
+                 (588, 253), (581, 260), (574, 265), (567, 260), (560, 253), (556, 247)]
+        for style in ("outlined", "selected", "count_only"):
+            with self.subTest(style=style):
+                image = Image.new("RGB", (640, 400), (116, 139, 62))
+                draw = ImageDraw.Draw(image)
+                if style == "outlined":
+                    draw.line(heart + heart[:1], fill="white", width=3, joint="curve")
+                elif style == "selected":
+                    draw.polygon(heart, fill=(250, 44, 87))
+                draw.text((546, 273), "516K", font=ImageFont.load_default(size=24),
+                          fill="white", stroke_width=3, stroke_fill="black")
+                image.save(self.image_path)
+                self.snapshot["image_sha256"] = hashlib.sha256(self.image_path.read_bytes()).hexdigest()
+                self.snapshot_path.write_text(json.dumps(self.snapshot), encoding="utf-8")
+                found = [box for box in self.detect()["proposals"] if box["class"] == "like"]
+                if style == "count_only":
+                    self.assertEqual(found, [])
+                    continue
+                box, = found
+                self.assertEqual(box["geometry_source"], "pixel_shorts_like")
+                left, top, right, bottom = box["xyxy"]
+                self.assertTrue(left < 554 < 594 < right)
+                self.assertTrue(top < 227 < 265 < bottom <= 278)
+                result = server.api_detect(*self.args, server.SuggestPayload(annotations=[stale]))
+                replacement, = [proposal for proposal in result["proposals"] if proposal["class"] == "like"]
+                self.assertEqual(replacement["action"], "replace_geometry")
+                self.assertEqual(replacement["replaces"], {"class": "like", "xyxy": stale_box})
+                self.assertEqual(replacement["xyxy"], box["xyxy"])
+
+    def test_shorts_sound_uses_the_visible_artwork_instead_of_native_overhang(self):
+        interaction = [528, 205, 640, 333]
+        stale_box = [542, 214, 640, 316]
+        self.snapshot["elements"] = [
+            {"identifier": "id.reel_pivot_button", "label": "See more videos using this sound",
+             "xyxy": interaction, "visible": True},
+        ]
+        for has_tile in (True, False):
+            with self.subTest(has_tile=has_tile):
+                image = Image.new("RGB", (640, 400), "#5f832c")
+                draw = ImageDraw.Draw(image)
+                draw.rectangle((624, 243, 639, 281), fill="#d0d0d0")
+                if has_tile:
+                    draw.rounded_rectangle((560, 229, 623, 292), radius=15, fill="#d87433",
+                                           outline="white", width=4)
+                    draw.polygon([(572, 277), (580, 250), (600, 244), (611, 275)], fill="#503062")
+                image.save(self.image_path)
+                self.snapshot["image_sha256"] = hashlib.sha256(self.image_path.read_bytes()).hexdigest()
+                self.snapshot_path.write_text(json.dumps(self.snapshot), encoding="utf-8")
+                found = [box for box in self.detect()["proposals"] if box["class"] == "sound"]
+                if not has_tile:
+                    self.assertEqual(found, [])
+                    continue
+                box, = found
+                self.assertEqual(box["geometry_source"], "pixel_shorts_sound")
+                self.assertEqual(box["visible_content_xyxy"], [560, 229, 624, 293])
+                self.assertEqual(box["xyxy"], [548, 217, 636, 305])
+
+                pending = {**box, "xyxy": stale_box, "visual_xyxy": stale_box,
+                           "geometry_source": "native_pixel_localization"}
+                result = server.api_detect(*self.args, server.SuggestPayload(annotations=[pending]))
+                replacement, = [proposal for proposal in result["proposals"] if proposal["class"] == "sound"]
+                self.assertEqual(replacement["action"], "replace_geometry")
+                self.assertEqual(replacement["replaces"], {"class": "sound", "xyxy": stale_box})
+                self.assertEqual(replacement["xyxy"], box["xyxy"])
 
     def test_shorts_playback_follows_the_visible_overlay_without_an_accessibility_button(self):
         self.record["context"].update(image_size=[540, 760], capture_state="paused_controls_visible")

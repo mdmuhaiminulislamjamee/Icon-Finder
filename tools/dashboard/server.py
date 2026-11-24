@@ -18,7 +18,7 @@ import time
 from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -49,7 +49,8 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from tools.annotation_quality import CLASSES, clean_annotations
 from tools.annotation_geometry import MIN_TRACK_HEIGHT_RATIO, POLICY_VERSION, TRACK_CLASSES, geometry_policy, inside_track, needs_visual_geometry
-from tools.sync_from_device import _atomic_write, _safe_name
+from tools.sync_from_device import (UNASSIGNED_DEVICE, _atomic_write, _locked_history, _safe_name, _save_history,
+                                    physical_device_key, record_device_key)
 
 CURATION_LOCK = threading.RLock()
 CAPTURE_LOCK = asyncio.Lock()
@@ -147,16 +148,19 @@ def get_connected_device():
             timeout=5,
         )
         if res.returncode == 0:
-            devices = json.loads(res.stdout)
-            if devices and isinstance(devices, list) and len(devices) > 0:
-                dev = devices[0]
+            devices = [item for item in json.loads(res.stdout) if item.get("UniqueDeviceID") or item.get("Identifier")]
+            if devices:
+                dev = min(devices, key=lambda item: (item.get("ConnectionType") != "USB",
+                                                     item.get("UniqueDeviceID") or item["Identifier"]))
+                udid = dev.get("UniqueDeviceID") or dev["Identifier"]
                 return {
                     "connected": True,
                     "name": dev.get("DeviceName", "iOS Device"),
                     "model": dev.get("ProductType", "Unknown"),
                     "device_class": dev.get("DeviceClass", "iPad/iPhone"),
                     "ios_version": dev.get("ProductVersion", "Unknown"),
-                    "udid": dev.get("UniqueDeviceID", ""),
+                    "udid": udid,
+                    "device_key": physical_device_key(udid),
                     "connection": dev.get("ConnectionType", "USB"),
                 }
     except Exception as e:
@@ -442,20 +446,61 @@ async def _capture_one(req):
         await stream_mgr.resume()
 
 
+class DeviceSyncRequest(BaseModel):
+    udid: Optional[str] = None
+
+
 @app.post("/api/device/sync")
-async def api_device_sync():
+async def api_device_sync(req: Optional[DeviceSyncRequest] = None):
     """Import unseen captures, preserving the history of deleted/imported IDs."""
     from tools.sync_from_device import sync_all_from_device
     loop = asyncio.get_event_loop()
     try:
-        return await loop.run_in_executor(None, sync_all_from_device)
+        return await loop.run_in_executor(None, partial(sync_all_from_device, udid=req.udid if req else None))
     except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Capture import failed: {exc}") from exc
 
 
+def capture_time(record, sidecar, screenshot):
+    """Prefer device capture time over file time, which can change at import."""
+    timestamps = [source.get(field) for source in (record, record.get("context", {}))
+                  for field in ("screenshot_captured_at", "captured_at")]
+    if sidecar.is_file():
+        try:
+            snapshot = json.loads(sidecar.read_text(encoding="utf-8-sig"))
+            if (isinstance(snapshot, dict) and snapshot.get("record_id") == record.get("record_id")
+                    and (not record.get("image_sha256") or
+                         snapshot.get("image_sha256") == record["image_sha256"])):
+                timestamps.extend(snapshot.get(field) for field in
+                                  ("screenshot_captured_at", "snapshot_started_at"))
+        except (OSError, ValueError):
+            pass
+    for value in timestamps:
+        if isinstance(value, str):
+            try:
+                parsed = datetime.fromisoformat(value)
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                return parsed.timestamp()
+            except (ValueError, OverflowError, OSError):
+                continue
+    if screenshot is not None:
+        try:
+            return screenshot.stat().st_mtime
+        except OSError:
+            pass
+    return float("-inf")
+
+
+def validate_device_scope(device_key):
+    if device_key is not None and re.fullmatch(r"unassigned|ios-[0-9a-f]{24}", device_key) is None:
+        raise HTTPException(status_code=400, detail="Invalid gallery device")
+
+
 @app.get("/api/records")
-def api_records():
+def api_records(device_key: Optional[str] = None):
     """Scans all collected dataset folders and returns complete records with metadata."""
+    validate_device_scope(device_key)
     records = []
     if not DATA_ROOT.exists():
         return records
@@ -493,17 +538,19 @@ def api_records():
 
                 if annotations_file.exists():
                     with open(annotations_file, "r", encoding="utf-8") as f:
-                        for line in f:
+                        for row_index, line in enumerate(f):
                             line = line.strip()
                             if not line:
                                 continue
                             try:
                                 rec = json.loads(line)
                                 rid = rec.get("record_id", "unknown")
-                                is_curated = (
-                                    rid in overrides
-                                    and "curated_annotations" in overrides[rid]
-                                )
+                                override = overrides.get(rid, {})
+                                owner = record_device_key(rec, override)
+                                if device_key is not None and device_key != owner:
+                                    continue
+                                is_curated = "curated_annotations" in override
+                                original_state = rec.get("context", {}).get("capture_state") or "unknown"
                                 effective_annotations = (
                                     overrides[rid]["curated_annotations"]
                                     if is_curated
@@ -513,17 +560,21 @@ def api_records():
                                     effective_annotations, rec.get("context", {}).get("image_size")
                                 )
 
-                                img_exists = any((images_dir / f"{rid}{suffix}").is_file()
-                                                 for suffix in (".png", ".jpg", ".jpeg"))
+                                screenshot = next(
+                                    (path for suffix in (".png", ".jpg", ".jpeg")
+                                     if (path := images_dir / f"{rid}{suffix}").is_file()), None
+                                )
+                                sidecar = collected_dir / "accessibility" / f"{rid}.json"
+                                sort_key = (capture_time(rec, sidecar, screenshot), row_index)
 
-                                records.append({
+                                records.append((sort_key, {
                                     "record_id": rid,
                                     "platform": platform,
                                     "device": device,
+                                    "device_key": owner,
                                     "content_format": content_format,
-                                    "capture_state": rec.get("context", {}).get(
-                                        "capture_state", "unknown"
-                                    ),
+                                    "capture_state": override.get("capture_state_override", original_state),
+                                    "capture_state_edited": "capture_state_override" in override,
                                     "orientation": rec.get("context", {}).get(
                                         "orientation", "portrait"
                                     ),
@@ -534,7 +585,7 @@ def api_records():
                                         "source", ""
                                     ),
                                     "image_url": f"/api/image/{platform}/{device}/{content_format}/{rid}",
-                                    "image_exists": img_exists,
+                                    "image_exists": screenshot is not None,
                                     "raw_annotations": rec.get(
                                         "raw_annotations", []
                                     ),
@@ -546,7 +597,7 @@ def api_records():
                                     "annotation_quality": quality,
                                     "proposal_review": overrides.get(rid, {}).get("proposal_review", []),
                                     "has_accessibility_snapshot": bool(rec.get("accessibility_snapshot"))
-                                        or (collected_dir / "accessibility" / f"{rid}.json").is_file(),
+                                        or sidecar.is_file(),
                                     "is_curated": is_curated,
                                     "curation_status": overrides.get(
                                         rid, {}
@@ -557,13 +608,66 @@ def api_records():
                                     "raw_summary": rec.get(
                                         "raw_annotation_summary", {}
                                     ),
-                                })
+                                }))
                             except Exception:
                                 continue
 
-    # Sort newest first (by record_id if timestamp formatted)
-    records.sort(key=lambda x: x["record_id"], reverse=True)
-    return records
+    records.sort(key=lambda entry: entry[0], reverse=True)
+    return [record for _, record in records]
+
+
+class FrameReference(BaseModel):
+    platform: str
+    device: str
+    content_format: str
+    record_id: str
+
+
+class AssignDeviceRequest(BaseModel):
+    device_key: str
+    frames: List[FrameReference] = Field(min_length=1)
+
+
+@app.post("/api/device/assign-captures")
+def api_assign_captures(req: AssignDeviceRequest):
+    """Associate legacy frames explicitly with the device currently connected."""
+    validate_device_scope(req.device_key)
+    current_device = get_connected_device()
+    if not current_device.get("connected") or current_device.get("device_key") != req.device_key:
+        raise HTTPException(status_code=409, detail="Reconnect the device before assigning its previous captures")
+
+    targets = {}
+    for frame in req.frames:
+        folder = collection_path(frame.platform, frame.device, frame.content_format, frame.record_id)
+        targets.setdefault(folder, set()).add(frame.record_id)
+
+    updated_files = {}
+    assigned = 0
+    with CURATION_LOCK:
+        for folder, record_ids in targets.items():
+            path = folder / "curation" / "annotation_overrides.json"
+            overrides = read_json(path)
+            if not isinstance(overrides, dict):
+                raise HTTPException(status_code=409, detail="Cannot read capture overrides")
+            changed = False
+            for record_id in record_ids:
+                record = load_record(folder, record_id)
+                entry = overrides.get(record_id, {})
+                if not isinstance(entry, dict):
+                    raise HTTPException(status_code=409, detail="Cannot read this frame's curation")
+                owner = record_device_key(record, entry)
+                if owner == req.device_key:
+                    continue
+                if owner != UNASSIGNED_DEVICE:
+                    raise HTTPException(status_code=409, detail="A selected frame already belongs to another device")
+                overrides[record_id] = {**entry, "assigned_device_key": req.device_key}
+                assigned += 1
+                changed = True
+            if changed:
+                updated_files[path] = overrides
+        for path, overrides in updated_files.items():
+            write_json(path, overrides)
+    return {"assigned": assigned}
 
 
 @app.get("/api/image/{platform}/{device}/{content_format}/{record_id}")
@@ -571,6 +675,40 @@ def api_image(platform: str, device: str, content_format: str, record_id: str):
     """Serves the screenshot image."""
     collected = collection_path(platform, device, content_format, record_id)
     return FileResponse(image_path(collected, record_id))
+
+
+class CaptureStateUpdate(BaseModel):
+    capture_state: Literal[
+        "playing_controls_visible", "paused_controls_visible", "ad_playing_skip_available",
+        "playing_muted", "fullscreen_on", "fullscreen_off",
+    ]
+
+
+@app.patch("/api/capture-state/{platform}/{device}/{content_format}/{record_id}")
+def api_update_capture_state(platform: str, device: str, content_format: str, record_id: str, payload: CaptureStateUpdate):
+    collected = collection_path(platform, device, content_format, record_id)
+    overrides_file = collected / "curation" / "annotation_overrides.json"
+    with CURATION_LOCK:
+        record = load_record(collected, record_id)
+        original = record.get("context", {}).get("capture_state") or "unknown"
+        overrides = read_json(overrides_file)
+        if not isinstance(overrides, dict):
+            raise HTTPException(status_code=409, detail="Cannot read capture overrides")
+        entry = overrides.get(record_id, {})
+        if not isinstance(entry, dict):
+            raise HTTPException(status_code=409, detail="Cannot read this frame's curation")
+        edited = payload.capture_state != original
+        if edited:
+            entry["capture_state_override"] = payload.capture_state
+        else:
+            entry.pop("capture_state_override", None)
+        if entry:
+            overrides[record_id] = entry
+        else:
+            overrides.pop(record_id, None)
+        if edited or overrides_file.exists():
+            write_json(overrides_file, overrides)
+    return {"capture_state": payload.capture_state, "capture_state_edited": edited}
 
 
 class CuratePayload(BaseModel):
@@ -621,9 +759,10 @@ def api_curate(
     audit_file = curation_dir / "annotation_audit.jsonl"
 
     with CURATION_LOCK:
+        load_record(coll_dir, record_id)
         overrides = read_json(overrides_file)
         previous = overrides.get(record_id)
-        entry = {"status": payload.status, "notes": payload.notes,
+        entry = {**(previous or {}), "status": payload.status, "notes": payload.notes,
                  "updated_at": datetime.now(timezone.utc).isoformat(),
                  "curated_annotations": annotations,
                  "proposal_review": payload.reviewed_proposals}
@@ -713,62 +852,53 @@ def api_delete_record(
     platform: str, device: str, content_format: str, record_id: str
 ):
     """Delete a frame and remember its ID so it cannot return on the next import."""
-    from tools.sync_from_device import remember_deleted_capture
-
-    try:
-        remember_deleted_capture(platform, device, content_format, record_id)
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Could not save capture deletion history: {exc}") from exc
-    coll_dir = (
-        DATA_ROOT / platform / device / content_format / "collected"
-    )
-    images_dir = coll_dir / "images"
+    coll_dir = collection_path(platform, device, content_format, record_id)
     annotations_file = coll_dir / "annotations.jsonl"
     overrides_file = coll_dir / "curation" / "annotation_overrides.json"
+    capture_files = [
+        *(coll_dir / "images" / f"{record_id}{suffix}" for suffix in (".png", ".jpg", ".jpeg")),
+        coll_dir / "accessibility" / f"{record_id}.json",
+        coll_dir / "curation" / "proposals" / f"{record_id}.json",
+        coll_dir / "curation" / "detections" / f"{record_id}.json",
+    ]
+    if any(not path.resolve().is_relative_to(coll_dir)
+           for path in (annotations_file, overrides_file, *capture_files)):
+        raise HTTPException(status_code=400, detail="Capture file path escapes its collection")
 
-    # 1. Delete image
-    for ext in [".png", ".jpg", ".jpeg"]:
-        p = images_dir / f"{record_id}{ext}"
-        if p.exists():
-            try:
-                p.unlink()
-            except Exception:
-                pass
+    try:
+        # The import lock also covers the JSONL rewrite, so an import cannot be
+        # appended between reading and replacing the index.
+        with CURATION_LOCK, _locked_history() as history:
+            original_lines = []
+            if annotations_file.is_file():
+                with annotations_file.open(encoding="utf-8-sig", newline="") as stream:
+                    original_lines = stream.readlines()
+            remaining_lines = []
+            for line in original_lines:
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    row = None
+                if not isinstance(row, dict) or row.get("record_id") != record_id:
+                    remaining_lines.append(line)
+            overrides = read_json(overrides_file)
+            if not isinstance(overrides, dict):
+                raise HTTPException(status_code=409, detail="Cannot read capture overrides")
 
-    # 2. Rewrite annotations.jsonl without this record
-    if annotations_file.exists():
-        new_lines = []
-        with open(annotations_file, "r", encoding="utf-8") as f:
-            for line in f:
-                if line.strip():
-                    try:
-                        rec = json.loads(line)
-                        if rec.get("record_id") != record_id:
-                            new_lines.append(line.strip())
-                    except Exception:
-                        new_lines.append(line.strip())
-        with open(annotations_file, "w", encoding="utf-8") as f:
-            f.write("\n".join(new_lines) + ("\n" if new_lines else ""))
-
-    # 3. Remove from overrides
-    if overrides_file.exists():
-        try:
-            with open(overrides_file, "r", encoding="utf-8") as f:
-                overrides = json.load(f)
+            collection = f"{platform}/{device}/{content_format}/collected"
+            history.remember(collection, record_id)
+            if record_id not in history.discarded_record_ids:
+                history.discarded_record_ids.add(record_id)
+                _save_history(history)
+            for path in capture_files:
+                path.unlink(missing_ok=True)
             if record_id in overrides:
                 del overrides[record_id]
-                with open(overrides_file, "w", encoding="utf-8") as f:
-                    json.dump(overrides, f, indent=2)
-        except Exception:
-            pass
-
-    # Capture-bound diagnostics must be removed along with their screenshot.
-    for path in (coll_dir / "accessibility" / f"{record_id}.json",
-                 coll_dir / "curation" / "proposals" / f"{record_id}.json"):
-        if path.is_file():
-            path.unlink()
+                write_json(overrides_file, overrides)
+            if len(remaining_lines) != len(original_lines):
+                _atomic_write(annotations_file, "".join(remaining_lines).encode("utf-8"))
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=503, detail=f"Could not complete capture deletion: {exc}") from exc
 
     return {"success": True, "deleted_record_id": record_id}
 
@@ -777,6 +907,7 @@ class PackageRequest(BaseModel):
     platform: str = "youtube"
     device: str = "tablet"
     content_format: str = "short_video"
+    device_key: Optional[str] = None
 
 
 @app.post("/api/package")
@@ -784,17 +915,19 @@ def api_package(req: PackageRequest):
     """Packages the dataset folder into a clean ZIP with SHA256SUMS.txt."""
     from tools.package_handover import package_handover
 
-    target_dir = (
-        DATA_ROOT / req.platform / req.device / req.content_format / "collected"
-    )
+    validate_device_scope(req.device_key)
+    target_dir = collection_path(req.platform, req.device, req.content_format)
     if not target_dir.exists():
         raise HTTPException(status_code=404, detail="Dataset folder does not exist")
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     zip_name = f"handover_{req.platform}_{req.device}_{req.content_format}_{timestamp}.zip"
     zip_out = target_dir.parent / zip_name
 
-    package_handover(str(target_dir), str(zip_out))
+    try:
+        package_handover(str(target_dir), str(zip_out), device_key=req.device_key)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     if zip_out.exists():
         return {

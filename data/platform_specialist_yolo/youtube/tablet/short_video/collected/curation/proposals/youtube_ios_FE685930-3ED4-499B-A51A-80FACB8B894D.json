@@ -1,0 +1,49 @@
+{
+  "schema": "studio_annotation_proposals_v1",
+  "geometry_policy_version": "media_control_visual_geometry_v3",
+  "image_sha256": "af581f458a509820336b5ce415a60d952ffb714cc557894824576c8c9d6d7b49",
+  "proposals": [],
+  "geometry_diagnostics": [
+    {
+      "annotation_index": 0,
+      "class": "more_options",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 1,
+      "class": "search",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 2,
+      "class": "like",
+      "reason": "Verified the visible Shorts Like heart"
+    },
+    {
+      "annotation_index": 3,
+      "class": "back",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 4,
+      "class": "progress_bar",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 5,
+      "class": "sound",
+      "reason": "Padded the visible Sound artwork"
+    },
+    {
+      "annotation_index": 6,
+      "class": "subscribe",
+      "reason": "Current annotation geometry"
+    }
+  ],
+  "superseded_proposals": [],
+  "warnings": [
+    "Zoom in to review each replacement. Draw any ambiguous bounds manually."
+  ],
+  "record_id": "youtube_ios_FE685930-3ED4-499B-A51A-80FACB8B894D",
+  "generated_at": "2026-11-22T06:24:18.961923+00:00"
+}

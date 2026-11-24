@@ -29,3 +29,8 @@ OmniParser/
 data/.capture_import_history.json
 data/.capture_import.lock
 .capture-backups/
+
+# Local handovers and vendor drop folders
+Sony Vai*/
+Sony Vai*
+
