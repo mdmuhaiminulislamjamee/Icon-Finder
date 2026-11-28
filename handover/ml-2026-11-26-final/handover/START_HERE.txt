@@ -1,0 +1,110 @@
+FINAL YOUTUBE IPAD DATASETS - 26 NOVEMBER 2026
+
+The eleven additional Shorts have been visually reviewed in the original PNGs
+and saved as approved in the dashboard. They add 133 reviewed boxes. Previous
+reviews and original screenshot/capture files were preserved.
+
+Packages
+  youtube_ipad_long_yolo.zip             130 images / 2,310 boxes
+  youtube_ipad_shorts_yolo.zip           130 images / 1,697 boxes
+  youtube_ipad_long_and_shorts_yolo.zip  260 images / 4,007 boxes
+
+Use the combined package to train with all locally available data. The two
+individual packages are subsets with the same image bytes, labels, class IDs,
+groups and splits. Do not merge these three packages together: that would
+duplicate the same images. Extract the chosen package into its own directory.
+No iPhone Air or macOS Chrome data from the other MacBook is included here.
+
+Current training prompts - V3 (iPad + iPhone + macOS Chrome)
+  prompts/02_train_demo_model_v3.txt   DEMO_FULL_43_V3: 40 controls + 3 seek
+  prompts/01_train_final_model_v3.txt  FINAL_CORE_15_V3: 12 controls + 3 seek
+Both use the reviewed iPad data, separately supplied iPhone Long and NEW
+replacement iPhone Shorts, and separately supplied macOS Chrome Long/Shorts.
+The expected merged count is 780 originals if every source has 260 eligible
+images. The Mac's intended 30 ads are included in its 130 Long, not extra.
+Actual supplied counts/reviews must be verified. The local ZIPs remain iPad-only.
+Both V3 prompts target Android/Windows transfer and require independent
+platform evaluation before claiming support there. They require ONNX Float32,
+TFLite Float32 and TFLite Float16 exports for each of the two detectors.
+Earlier 01_train_final_model.txt and 02_train_demo_model.txt are retained as
+the prior iPad/iPhone-only instructions; use the _v3 files for this new run.
+prompts/03_collect_macos_youtube_260.txt is the separate Mac collection prompt;
+V3 training uses the Chrome subset with its actual browser/fullscreen metadata.
+The source dataset and bundled preparation helper retain the broad 43-class
+schema. For FINAL_CORE_15, follow the final prompt's explicit filtering and
+volume/fullscreen class-merging instructions to generate a separate view.
+The V3 prompts define the requested output scope; the dataset's general
+training examples do not override them. No source labels or ZIPs were changed
+by adding the V3 prompts.
+
+Splits                  Train   Validation   Test   Total
+  Long                    95       17        18     130
+  Shorts                  90       20        20     130
+  Combined               185       37        38     260
+
+All previously assigned reviewed captures retain their train/val/test split.
+The eleven new Shorts add five train, one validation and five test images.
+The ten previously source-reviewed Long captures are included. One additional
+unreviewed Long record remains excluded; see excluded_records.csv in the ZIP.
+Whole inferred source groups stay in one split. Grouping uses accessibility
+titles, reviewed advertiser aliases, durations and image similarity. Exact
+source video IDs are unavailable, so grouping reduces known overlap but cannot
+prove that every repeated source has been found. Do not tune on the test set.
+
+States and center overlays
+Your manual state edits are included. All 260 exported effective states were
+checked against the latest dashboard state values. source/annotations.jsonl
+stores the effective context plus original_capture_state when an override
+exists. source/curation/annotation_overrides.json retains that manual override.
+state_verification.json records the check and the eleven new captures' values.
+
+The new screenshots actually contain seven visible Play glyphs and four visible
+Pause glyphs: six portrait and five landscape. None is a new faded-center
+example. Annotate what is visible, even when a transient tap-feedback icon does
+not describe the declared playback state. No center glyph was invented or
+removed merely to satisfy a quota. The three visibly present playheads were
+annotated separately. Original raw state labels were not overwritten.
+
+Training preparation
+Each ZIP contains README.txt, TRAINING_TASKS.txt, dataset.yaml, class_map.json,
+split_manifest.csv, class_coverage.csv, capture_mix.csv and SHA256SUMS.txt.
+From the extracted directory, run:
+  python prepare_training_views.py
+
+This creates separate controls and seek-detection data views and an optional
+Long/Shorts classifier ImageFolder view. Local class remapping is explicit.
+The helper retains the exact supplied split in all views. It uses hardlinks
+with copy fallback; use --copy-images for independent image copies. Treat
+linked originals as immutable. Preparation and exact label remapping were
+tested on all 260 images; see training_views_verification.json here.
+
+The two detector views contain 40 control classes and three seek classes.
+Reserved class names remain consistent across all packages. Five names have
+zero examples in the combined dataset: seek_backward, seek_forward, show_cards,
+ask and hide_controls. This set cannot train or measure those five classes.
+Inspect per-class split support before interpreting any reported metric.
+This data covers YouTube on iPad, not other devices or streaming platforms.
+There is no verified full-negative dataset. Additional faded-overlay examples
+and other-device data would expand coverage, but have not been fabricated.
+
+Annotation rules
+Complete visible icon glyphs have approximately 18% per-side padding, excluding
+counts, adjacent labels and circular tap backgrounds. Subscribe includes the
+entire visible button. Skip-ad includes text and its visible adjacent glyph.
+Progress boxes span the full observed track, centered vertically, with a
+screenshot-relative minimum height. Playheads require visible pixel evidence,
+and their centers lie within the progress-bar boxes.
+
+Review and verification
+  annotation_review/             New-capture QA crops, overviews and review log
+  verification.json              Checksums, coordinates, class coverage, groups
+  training_views_verification.json  Separate-detector/classifier preparation QA
+  state_verification.json         Latest manual-state preservation check
+  source_review.json              Previous Long source-group review evidence
+  CHECKSUMS.sha256                Checksums of the three final ZIP files
+
+This handover contains prepared training data and preparation code. It does
+not contain newly trained checkpoints, ONNX or TFLite model binaries. Select
+and evaluate models before exporting those deployment formats; see the
+TRAINING_TASKS.txt included in each package. Accuracy and false-positive rates
+must be measured on held-out data and target devices.

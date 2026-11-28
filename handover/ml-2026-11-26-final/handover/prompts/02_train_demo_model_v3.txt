@@ -1,0 +1,166 @@
+V3 TRAINING PROMPT - DEMO_FULL_43_V3
+SOURCE DATA: IPAD APP + IPHONE APP + MACOS CHROME YOUTUBE
+
+Train and deliver the best validated broad-class V3 YouTube detection system for our app team to integrate and test continuously. Complete data auditing, merging, label preparation, training, evaluation, runtime export and the integration handover. Train one shared controls model and one shared seek model using all three supplied source domains. Optimize jointly for accurate boxes/classes, few missed or false detections, fast inference and stable output across changing frames.
+
+An explicit objective is good detection on Android phones/tablets and Windows desktop PC browsers as well as iPad, iPhone and macOS Chrome. Clearly visible icons are useful evidence, but their visibility alone does not establish performance on a platform absent from training/testing. Implement and evaluate this objective; report actual platform support honestly. This prompt supersedes the previous two-source DEMO prompt for this V3 experiment. The narrow final scope is defined in a separate V3 prompt.
+
+1. INPUTS AND VERIFIED IMAGE INVENTORY
+
+Use these reviewed originals:
+- iPad: youtube_ipad_long_and_shorts_yolo.zip, 260 images: 130 Long and 130 Shorts, with 4,007 reviewed boxes in the existing export. Verify hashes, manifests and any newer approved corrections.
+- iPhone Air: approximately 130 reviewed Long images and 130 NEWLY CAPTURED, REVIEWED Shorts images. Use the replacement Shorts with improved visible Play/Pause/playhead coverage instead of the outdated Shorts pool. Locate and verify the actual replacement set; do not silently append both old and new sets.
+- macOS CHROME: approximately 260 reviewed browser screenshots: 130 Long, including 100 regular-video frames plus 30 genuine in-stream-ad frames, and 130 Shorts. Verify achieved counts rather than assuming the collection quota was fulfilled. The intended Long and Shorts totals each contain 65 normal-display and 65 fullscreen-display images.
+- youtube_icon_mobile_handover(2): actual model_contracts.json, inference code and ONNX/TFLite artifacts as the existing reference baseline. Original trainable checkpoints/configs/old labeled data may be used only if actually supplied and their provenance is audited.
+- Available app-team failure screenshots/clips and their reproduction information, kept as development data when used for fixes.
+
+Expected primary total, if every source has 260 eligible images: 780 originals, comprising 390 Long and 390 Shorts. The 30 Mac ads are INCLUDED within its 130 Long images, not 30 additional images. Count iPad, iPhone and Mac ads independently. iPhone and Mac data are supplied separately; neither is inside the iPad ZIP. The iPad Long-only/Shorts-only archives are subsets of its combined archive and must not be concatenated again.
+
+Read source README/START_HERE, class maps, reviews, state overrides, split manifests and checksum reports. Produce a source inventory with actual eligible counts, exclusions, source hashes and review versions. Do not proceed as a three-domain run if one required source is missing; finish independent audits and identify the missing path. Mac Safari, iOS Safari, Android apps and Windows browsers are separate domains; do not relabel Mac Chrome screenshots as examples from them.
+
+2. EXACT DEMO CLASS CONTRACT: 40 CONTROLS + 3 SEEK = 43
+
+Controls detector class IDs:
+  0 skip_ad
+  1 play
+  2 pause
+  3 volume_on
+  4 volume_muted
+  5 fullscreen
+  6 exit_fullscreen
+  7 previous
+  8 next
+  9 seek_backward
+ 10 seek_forward
+ 11 like
+ 12 dislike
+ 13 comments
+ 14 share
+ 15 remix
+ 16 sound
+ 17 save
+ 18 search
+ 19 more_options
+ 20 settings
+ 21 captions
+ 22 autoplay
+ 23 time_display
+ 24 more_videos
+ 25 show_cards
+ 26 ask
+ 27 minimize_player
+ 28 cast
+ 29 hide_controls
+ 30 subscribe
+ 31 channel
+ 32 download
+ 33 report_problem
+ 34 back
+ 35 hide_content
+ 36 visit_advertiser
+ 37 ad_info
+ 38 ad_more_options
+ 39 ad_cta
+
+Seek detector class IDs:
+  0 progress_bar
+  1 playhead
+  2 ad_progress_bar
+
+Keep the supplied canonical 43-class source ordering and ship explicit local-to-canonical maps. The controls IDs above differ from source IDs and from the narrow final model. Adapt the supplied prepare_training_views.py to the audited three-source merge; keep original data immutable and make separate task views with appropriate empty-label negatives.
+
+Audit support by class, domain, source video/ad group and split. The existing iPad source has no seek_backward, seek_forward, show_cards, ask or hide_controls examples. Recount iPhone and Chrome support rather than assuming these classes are now covered. Reserved output names are not proof of learned detection. Log unsupported classes and unmapped real controls without inventing boxes or changing the agreed output order.
+
+3. COMMON ANNOTATION AND STATE AUDIT
+
+Use reviewed pixel boxes. Validate image identity, dimensions, class IDs, duplicate observations and completeness. A visible target missing its box is an annotation error: repair and visually review it, or quarantine the image for the affected task. A target actually absent is a valid no-box negative. Model predictions, accessibility labels and DOM rectangles are candidate evidence, not automatic ground truth.
+
+For all sources inspect Play, Pause, center feedback, tracks with/without playheads, regular/ad tracks, counts near action icons, audio states and fullscreen actions. In Chrome, distinguish native player fullscreen, browser-window fullscreen and theater mode. Shorts in browser fullscreen remain browser-fullscreen examples if native player fullscreen was unavailable. Do not derive fullscreen classes from those metadata flags. The actual visible button determines fullscreen versus exit_fullscreen.
+
+Preserve original declared state, latest reviewed effective state and correction history separately. A transient center Pause or Play glyph does not by itself establish current playback state. The observation that a playhead appeared after tapping Pause on one device is not a universal rule. Labels follow visible pixels, never the desired quota, elapsed time or expected position.
+
+Geometry policy:
+- Complete visible icon glyph plus approximately 18% of glyph width/height on EACH side, including faint strokes and antialiasing. Exclude adjacent text, counts, neighboring controls and circular tap backgrounds. Do not annotate 516K as like or enlarge Pause to its feedback disc.
+- Subscribe: entire visible button, including text/background. Skip ad: complete visible Skip text plus its adjacent skip glyph, keeping the existing policy. A future-skip countdown is not an available skip_ad button.
+- Text CTAs/Visit advertiser: actual visible button/pill, or text with modest padding if no background exists. Keep multiple real CTAs separate. time_display is the actual player's time text.
+- Regular/ad track: full observed track width, centered vertically, minimum height approximately 1.2-1.5% of the original PNG height. Keep the regular track and ad_progress_bar distinct.
+- Playhead: separate visible marker only, with center inside its associated track box. Never estimate from time or a colored segment endpoint without a visible marker.
+- Keep distinct controls with the same class. Both actual autoplay switch states use autoplay. Label each fullscreen action once. Interpret Mute/Unmute action text against the visible speaker glyph and verified state.
+
+Do not label icons baked into video footage, prerecorded app demonstrations or ad artwork as live YouTube controls. Do not label browser/macOS chrome as YouTube controls. Log genuinely new web controls outside the schema for later review.
+
+For Retina images verify CSS-to-PNG scaling and crop offsets. For mobile images verify orientation and native dimensions. Store exact pixel xyxy and normalized YOLO labels from the same PNG dimensions. Preserve screenshot hashes, viewport/player rectangles, crop transforms and timing uncertainty. Visually review small targets at high zoom.
+
+4. LEAKAGE-FREE MERGING AND SPLITS
+
+Deduplicate by exact hash, reviewed perceptual similarity, source video ID/title and ad creative identity across ALL THREE sources before splitting. The same YouTube video viewed on iPhone, iPad and Chrome must remain in one connected source group. Group repeated ad creatives/campaign variants and recording sequences conservatively. Do not make one huge group merely because unrelated videos share a browser session.
+
+Preserve uncontaminated supplied iPad assignments when compatible: Long 95/17/18 and Shorts 90/20/20 train/validation/test. Assign new independent iPhone/Mac groups approximately 70/15/15 with domain/form/state/ad coverage where feasible. Whole groups stay together; exact percentages are secondary. Reconcile conflicting assignments conservatively and log all moves. Never promote previously trained-on material into test. App failure examples already used for tuning belong in development, not an untouched test.
+
+Create a merged manifest with IDs, hashes, domain/device/browser, content form, actual display/fullscreen kind, state, ad identity, source group, split, review version and previous training use. Inspect both class-positive and genuine negative support in every domain. Reserve a clean group-isolated final test, including iPad, iPhone and Mac Chrome; do not tune thresholds, augmentation or smoothing on it.
+
+5. BALANCED TRAINING AND PROPER AUGMENTATION
+
+Start with approximately equal sampling mass for iPad, iPhone and Mac Chrome, rather than letting the largest image/box count dominate. Within each domain, balance Long/Shorts, ads/regular, playback/control visibility, audio and screen modes as available. Upweight rare real class/domain combinations carefully. Keep natural held-out distributions and report their composition; do not duplicate minority examples into validation/test.
+
+Use a pretrained compact detector, transfer learning, validated learning-rate scheduling, early stopping, real negatives and development-only hard-negative mining. Compare a simple pooled-training baseline with balanced sampling; retain the best measured recipe. Avoid memorizing one source video through excessive rare-class repetition.
+
+After grouping/splitting, start with a controlled 3-5 augmented views per training original, offline or equivalent on-the-fly sampling. Use mild brightness/contrast/gamma/color changes, realistic compression/noise/blur, modest scaling and label-correct padding/translation. Simulate plausible rendering/downsampling variation while preserving tiny glyphs, visible markers and thin tracks. Validate transformed boxes and reject misleading clipped controls/tracks.
+
+Avoid flips/rotations that change directional meanings. Keep aggressive mosaic/mixup/erasing off unless ablation shows an advantage without label damage. Do not paste fabricated icons or tracks into screenshots. If using player/control crops to reduce dependence on fixed layouts, retain exact parent coordinates and meaningful negatives and measure the added pass cost.
+
+All derived views inherit the parent's training group/split. Validation/test use original images with required deterministic inference preprocessing only. Log seeds/settings and counts of originals separately from augmented views. Augmentation increases variation; it does not create Android/Windows data or real examples of unsupported classes.
+
+6. ANDROID AND WINDOWS PC GENERALIZATION OBJECTIVE
+
+Make the same shared models recognize supported YouTube glyphs in Android phone/tablet apps and Windows Chrome/Edge screenshots. Learn appearance across context and scale instead of hardcoding iPad/Chrome toolbar positions. Distinguish image-domain accuracy from the ability to execute ONNX/TFLite on a device.
+
+Maintain an explicit cross-platform evaluation plan. If reviewed Android/Windows samples are supplied, group them with matching source videos/ads and first preserve a genuinely untouched external test subset. Use a separate development subset for any target-specific tuning. If adding supplied target-domain training data, document this as an extended training run and keep the original three-source experiment for comparison. Never use the same screenshots for adaptation and independent testing.
+
+Measure zero-shot transfer before any adaptation when real target samples exist. Cover phone/tablet, desktop viewport/DPI/zoom, fullscreen/normal, regular/Shorts, ads, visible/faded controls and near-icon text. Report Android app, Android browser and Windows browser results separately when present. macOS Chrome training alone does not establish Safari or Windows support.
+
+Where sample size permits, run additional group-isolated leave-one-source-domain-out experiments on iPad/iPhone/Mac. Treat them as diagnostics, not proof of Android/Windows performance. Select generalization settings using source validation domains; evaluate a frozen final candidate on untouched external tests. If target data/hardware are absent, deliver the best three-source build, reproducible external evaluation tooling and precise missing evidence. Mark Android/Windows visual performance unvalidated rather than inventing a score or guarantee.
+
+7. REFERENCE MODEL AND TRAINING CHOICES
+
+Inspect youtube_icon_mobile_handover(2)'s actual contracts: 12 controls and 2 seek classes, not this demo's 43 classes. Compare on compatible common targets after documented volume/fullscreen merging for evaluation only. Keep the shipped demo outputs richer. Evaluate ad_progress_bar and extra classes separately.
+
+If a legitimate native checkpoint/architecture is available, compare compatible backbone transfer with generic pretrained initialization and correctly sized new heads. ONNX/TFLite artifacts are deployment baselines, not old training images stored inside a model. Do not average incompatible heads. Optional frozen-teacher suggestions/distillation must use training data only, match compatible classes and be checked against reviewed truth. Teacher predictions cannot establish new class/state labels or guarantee preserved Android/PC behavior.
+
+Compare compact models and input resolutions for the best validation accuracy/latency/stability tradeoff. Preserve enough input detail for small controls and tracks. Add a player/seek crop pass only if the measured improvement justifies its complete runtime cost. A practical single-model baseline is useful if resources permit. Record hardware, seeds and the actual framework/export versions used; verify a small end-to-end export before a long training run.
+
+8. STABLE CONTINUOUS INFERENCE
+
+Ship exact RGB/normalization, resize/letterbox and original-frame coordinate recovery for all domains, orientations, Retina/browser viewport sizes and player positions. Do not resize every input destructively into a square or rely on a fixed player rectangle. Associate tracks and markers with the actual relevant player; UI thumbnails and unrelated progress indicators must not produce phantom player controls.
+
+Tune class confidence, class-aware NMS and association on validation only. Suppress duplicate observations while preserving distinct same-class controls. Do not apply 18% padding again at inference. Use current-frame evidence with bounded temporal smoothing; avoid stale-frame queues, preserve brief Play/Pause overlays and responsive playheads, and expire vanished controls promptly. Reset on orientation/viewport/fullscreen changes, player/video switches and ad transitions. Never synthesize a control from its expected layout.
+
+Give the app team reproducible tests for every source domain plus available Android/Windows targets: Play/Pause confusion, absent-center negatives, track/head disappearance, ad transitions, audio states, small counts versus icons, duplicate fullscreen labels, off-player false positives, resizing, latency, memory and sustained thermal behavior. Log original frames/clips and reproducible expected/predicted boxes/classes.
+
+9. REQUIRED MODEL EXPORTS AND CONTRACTS
+
+For EACH of controls and seek deliver:
+- Native trainable checkpoint, architecture/config, class map and training provenance.
+- ONNX Float32 (.onnx).
+- TFLite Float32 (.tflite).
+- TFLite Float16 (.tflite), with genuine reduced-precision weights verified in the artifact.
+
+ONNX Float16, INT8 and Core ML may be optional extras; they do not replace these required files. Use a verified compatible conversion toolchain, consulting its current official documentation. If a newer exporter lacks the required FP16-weight artifact route, use a documented supported converter/version; do not simply rename a Float32 file or substitute GPU execution settings for the requested Float16 artifact. Use training-only calibration when a chosen quantization method requires calibration.
+
+Test actual ONNX and TFLite outputs: shapes/layouts, tensor names/indices, input/output dtypes, score/box units, class order, NMS placement, operators and execution providers/delegates. FP16 weight storage need not imply FP16 I/O or a faster CPU. Record measured behavior. Compare decoded detections and accuracy across required exports on identical validation originals, then test frozen shipping variants on held-out data.
+
+10. RESULTS, RELEASE CONTENTS AND DEMO FEEDBACK
+
+Report per-class precision/recall, mAP50/mAP50-95, positive support by independent groups, localization, missed targets and false positives per image. Separate iPad, iPhone, Mac Chrome, Android and Windows results, plus form, state, native/browser fullscreen and ads. Include macro averages and the worst supported source-domain result; pooled accuracy alone is insufficient. Zero-support targets are unmeasured, not perfect.
+
+Benchmark warmed-up p50/p95 end-to-end latency, sustained throughput, memory, time-to-detection/disappearance, flicker and thermal behavior on available actual app hardware and execution providers. Include preprocessing, both models, any extra passes and postprocessing. Record the screenshot source separately from the machine running inference. Missing hardware results remain unmeasured with runnable benchmark instructions.
+
+Provide runnable preparation/training/evaluation/export commands, pinned working environments, seeds/configs, merged manifests/splits, annotation audit, augmentation traceability, six required deployment files, native checkpoints, contracts/checksums, inference/pre/postprocessing examples, platform support matrix, comparison report and a failure checklist. Store models/contracts under DEMO_FULL_43_V3, separately from FINAL_CORE_15_V3.
+
+Define measurable app-test acceptance targets before opening the test set; if product latency/error budgets are unspecified, report the measured tradeoffs and outstanding decisions. Deliver the best measured broad demo for app feedback. Aim for strong Android/Windows transfer and minimal false detections, but do not claim perfect detection, zero false positives, universal support or superiority to the reference without matching measured evidence.
+
+Official technical references to verify against the chosen tool versions:
+https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html
+https://docs.ultralytics.com/modes/export/
+https://developers.google.com/edge/litert/conversion/tensorflow/quantization/post_training_float16_quant
+https://github.com/facebookresearch/DomainBed

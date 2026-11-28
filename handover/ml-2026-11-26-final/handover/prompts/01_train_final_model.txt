@@ -1,0 +1,130 @@
+Train and deliver the best validated FINAL YouTube media-control detection pipeline for continuous use inside our mobile apps. Implement dataset auditing, label remapping, training, evaluation, export and a reproducible app integration handover. Optimize jointly for accuracy, speed and stable detections on the actual target devices.
+
+This updated prompt defines the final training scope. The broad-class demo is a separate experiment. Do not inherit its 40-control output vocabulary for this final release.
+
+1. INPUT DATA: USE THE NEW IPHONE SHORTS IN THIS RUN
+
+Use:
+- youtube_ipad_long_and_shorts_yolo.zip: 260 reviewed iPad images, comprising 130 Long and 130 Shorts, with 4,007 reviewed boxes.
+- The reviewed iPhone Air Long dataset, approximately 130 images; verify its actual count and review status.
+- The NEWLY CAPTURED AND REVIEWED iPhone Air Shorts dataset, approximately 130 images, with the current original PNGs and reviewed labels. Use this replacement set instead of the outdated iPhone Shorts pool. Do not append both sets by default.
+- youtube_icon_mobile_handover(2), including model_contracts.json, the inference script and model artifacts, as the existing reference baseline.
+- If available, the broad-class demo checkpoints and app-team failure reports with original screenshots/clips. Use those reports to identify regressions, without treating their examples as an untouched test set.
+
+The expected total is approximately 520 ORIGINAL images if both iPhone sets contain 130 eligible images. Verify this. The iPhone data is supplied separately; it is not inside the iPad ZIP. Use the combined iPad archive once. Its Long-only and Shorts-only ZIPs contain subsets of the same images and are not extra training data.
+
+Read the supplied manifests, class maps, review overrides, state verification and checksum reports. Locate and validate the replacement iPhone Shorts before claiming they were used. Preserve manual capture-state overrides and original states separately.
+
+2. EXACT FINAL MODEL SCOPE: 12 CONTROLS + 3 SEEK CLASSES = 15 LABELS
+
+Train two models with these output class IDs:
+
+Controls detector (12 classes, matching the reference controls ordering):
+  0 play
+  1 pause
+  2 volume
+  3 fullscreen
+  4 previous
+  5 next
+  6 like
+  7 dislike
+  8 seek_backward
+  9 seek_forward
+ 10 captions
+ 11 skip_ad
+
+Seek detector (3 classes):
+  0 progress_bar
+  1 playhead
+  2 ad_progress_bar
+
+The reference handover has 14 total labels because it has only progress_bar and playhead in its seek model. This final release adds ad_progress_bar, so its total is 15, not 14. seek_backward and seek_forward are icon buttons in the controls model, not extra classes in the track/marker model.
+
+Create a documented final-label mapping from the source dataset:
+- volume_on and volume_muted -> volume. Preserve their original state information in metadata; the final detector does not output separate volume-state classes.
+- fullscreen and exit_fullscreen -> fullscreen, matching the reference's combined class. Do not claim that this final output distinguishes entry from exit state.
+- Retain the other target names above, including a distinct ad_progress_bar.
+- Filter source labels outside these 15 targets from the final training view. Their controls can remain visible in the image, but this deliberately scoped final detector does not promise to detect them.
+- Do not rename a regular progress bar to ad_progress_bar just because of a declared capture state; verify the actual ad track and its context.
+
+Keep the original 43-class source files unchanged. Generate a new final-specific dataset, local class maps, remapping report and model_contracts.json. Do not use the bundled 40-controls training YAML unchanged. Do not relabel a broad demo checkpoint's outputs to pretend it is a trained 12-control model: initialize/retrain the correctly sized heads.
+
+3. ANNOTATION AUDIT
+
+Train from reviewed/curated annotations, not raw accessibility tap regions. Check checksums, original dimensions, duplicate observations, label completeness and geometry.
+
+An icon or marker absent from the screenshot is a valid no-box example. A visible target without a box is a labeling error: repair it or quarantine that image for the affected training task. Do not silently treat an unlabeled visible target as background.
+
+Audit the new iPhone Shorts for visible Play, visible Pause, visible playheads, tracks without playheads and faded center overlays. Include varied backgrounds, orientations and audio states where those layouts are available. Count positive and negative support separately for iPad and iPhone and by independent source video.
+
+The previous observation that a playhead appeared after tapping Pause is not a universal detection rule. Detect a playhead whenever it is actually visible, regardless of declared state. A transient Play/Pause feedback glyph also does not prove actual playback state. Never infer boxes from capture_state, elapsed time or expected screen positions.
+
+Annotation policy:
+- Complete visible icon glyph, with approximately 18% padding on each side. Exclude counts, adjacent labels, neighboring controls and circular tap discs. Do not clip strokes or antialiasing.
+- Skip-ad: retain the existing text-plus-adjacent-glyph policy.
+- Progress/ad-progress: full observed track width, vertically centered, with minimum box height approximately 1.2-1.5% of the original screenshot height.
+- Playhead: separate box only for a visibly present marker, with its center inside the associated track box. No estimated marker from playback time.
+
+Report target support after remapping. The iPad dataset alone has no seek_backward or seek_forward examples. Verify whether the iPhone set supplies them; augmentation cannot create real evidence for a class with zero examples. Flag any unsupported target rather than claiming it has been learned.
+
+4. GROUPED SPLITS AND A CLEAN FINAL TEST
+
+Deduplicate and group the same video, ad campaign, recording sequence and near-duplicate frames across BOTH devices before splitting. Preserve the supplied iPad train/validation/test assignments where uncontaminated and compatible with cross-device source isolation. Log necessary changes; never put previously trained-on material into test.
+
+Assign new independent groups approximately 70/15/15, balancing device, Long/Shorts, orientation, ads and visible-target support where feasible. Group isolation matters more than exact percentages. Track original IDs, group IDs, device, provenance, review status and final split in a manifest.
+
+App-team failure examples used for tuning or fixes belong to development data. If a previous test influenced tuning, disclose that and reserve fresh source groups for final testing. Keep the final test untouched by training, augmentation, calibration and model selection.
+
+5. PROPER AUGMENTATION AND EFFECTIVE TRAINING-SET EXPANSION
+
+Increase training variation using reproducible, label-correct augmentation AFTER the split. Keep original images and labels immutable. Start with a controlled 3-5 augmented views per training original, generated offline or through equivalent on-the-fly sampling, then choose the best augmentation strength using validation results. Do not force extra views when they degrade small-target accuracy or increase overfitting.
+
+Use realistic mild brightness/contrast/gamma and color changes, device-like compression, small noise/blur, modest scale changes and correctly mapped padding/translation. Preserve glyph legibility, track continuity and thin-bar visibility at model input resolution. Transform and validate every box. If cropping removes or obscures a target, correct its labels and reject training views that leave misleading partial glyphs or tracks.
+
+Do not apply flips or rotations that change directional meanings. Avoid unrealistic mosaic/mixup, heavy blur or arbitrary erasing of labeled controls unless an ablation shows a real benefit and labels remain correct. Do not generate invented Play/Pause/playhead overlays to cover missing real positives.
+
+All derived views inherit their original's training split and group. Validation/test use unchanged originals with only required deterministic inference preprocessing. Report original-image counts separately from generated/effective training views; augmentation increases variation, not the number of independent source videos.
+
+Combine transfer learning, class-aware training-only sampling, legitimate negative frames, hard-negative mining from development data, learning-rate scheduling and validation-based early stopping/checkpoint selection. Tune these techniques to the data rather than assuming a larger augmented count guarantees better detection.
+
+6. TRAIN THE BEST FAST AND ACCURATE FINAL MODELS
+
+Compare compact mobile-suitable candidates, input resolutions and pretrained initializations. If a broad demo is available, compare compatible backbone transfer with a fresh pretrained start, using correctly reinitialized final heads. Choose the best controls and seek checkpoints using validation accuracy plus measured end-to-end latency and stability.
+
+Preserve enough input detail for tiny icons and thin tracks. Use an additional player/track region pass only when measured recall improvements justify its latency. Include all enabled passes and postprocessing in reported latency. Benchmark the two-model pipeline against the reference and a practical single-model baseline if feasible.
+
+Set and document the app's latency/throughput budget; if no budget is supplied, report the measured accuracy/latency tradeoffs instead of inventing a real-time guarantee. Prefer a non-dominated candidate: do not choose a configuration that is both slower and less accurate than another tested option.
+
+7. STABLE CONTINUOUS APP INFERENCE
+
+Ship consistent RGB normalization, resize/letterbox behavior and mapping back to original screen coordinates for both devices and orientations. Tune class-specific thresholds, class-aware NMS and control association on validation data. Do not apply another 18% padding to already padded trained boxes.
+
+Prevent stale-frame queues. Match compatible observations across frames and use measured, bounded smoothing/confirmation to reduce flicker. Preserve short-lived center overlays and responsive playheads; do not require a feedback icon to persist unrealistically long before it can be detected. Expire boxes promptly when controls disappear. Reset temporal state on rotation, resize, player/video changes and ad transitions. Do not infer missing boxes from layout or retain a playhead through an unobserved transition.
+
+Keep distinct real controls that share a class. Suppress duplicate observations without combining different controls. Benchmark whether stabilization improves flicker without unacceptable detection delay or lingering false positives.
+
+8. MANDATORY EXPORTS AND RUNTIME CHECKS
+
+For EACH of the two final models deliver:
+- ONNX Float32 (.onnx).
+- TFLite Float32 (.tflite).
+- TFLite Float16 (.tflite).
+- Native training checkpoint and exact config/class map.
+
+ONNX Float16 is optional additional output. INT8 is optional and must not replace any required format. Use training-only representative calibration if INT8 is attempted.
+
+Validate the actual ONNX and TFLite artifacts, not just the source checkpoint. Inspect and document input/output shapes, names/indices, dtypes, class order, units, supported operators, runtime/delegate requirements and whether NMS is embedded. Float16 weight storage does not necessarily mean Float16 input/output tensors or faster inference on every runtime; inspect and benchmark each artifact.
+
+Compare decoded boxes, scores, class IDs, accuracy and negative-frame behavior across formats using identical original validation inputs. After decisions are frozen, report held-out test performance for each shipping variant. Quantify any conversion-related accuracy loss and choose the best validated runtime variant for each target device.
+
+9. EVALUATION AND HANDOVER
+
+Compare against youtube_icon_mobile_handover(2) on the same held-out iOS images and common 14 labels, with compatible preprocessing and validation-selected thresholds. Evaluate ad_progress_bar separately because the reference lacks that class. Do not claim improvement on labels the reference never supported.
+
+Report precision, recall, mAP50/mAP50-95, per-class support, localization error, missed controls and false positives per image. Slice results by device, form, orientation and ads. Specifically measure Play/Pause confusion, visible-playhead recall, phantom playheads when absent and confusion between regular/ad tracks.
+
+Measure warmed-up p50/p95 end-to-end latency, sustained throughput, memory, flicker, time-to-detection and disappearance delay on actual app devices and runtime delegates. Test sustained sessions and thermal slowdown. If hardware is unavailable, provide reproducible benchmark tooling and clearly mark device results unmeasured.
+
+Deliver reproducible preparation/training/evaluation/export commands, pinned dependencies, seeds/configs, split and augmentation manifests, final-specific class maps and contracts, checksums, inference/postprocessing sample code, app integration instructions, benchmark reports and regression/failure examples. Keep this FINAL 15-label release separate from the broad-class DEMO release.
+
+The goal is the best measured combination of fast, accurate and stable detection with minimum misses and false positives. Do not promise perfect detection or zero false positives. Record release gates and disclose any unmet accuracy, coverage, runtime or latency requirement before claiming production readiness.

@@ -1,0 +1,149 @@
+Collect and visually annotate a balanced YouTube dataset on THIS MAC: 130 Long-video screenshots and 130 Shorts screenshots, for 260 approved ORIGINAL screenshots in total. The Long total must include 100 regular-video screenshots and 30 genuine in-stream-ad screenshots. This is a collection and annotation task; prepare the dataset for later merging with my reviewed iPhone/iPad data.
+
+Work autonomously with the browser/computer-use capabilities actually available in this Codex session. Navigate to YouTube, select different videos, operate playback and fullscreen, capture the rendered screen, annotate, review and export. Read and follow applicable local instructions and computer-use skill/tool documentation before operating the browser. Save progress so the work can resume after interruption. Do not claim completion until the files and counts have been verified.
+
+1. EXACT CAPTURE ALLOCATION
+
+These counts refer to approved original images, not videos, augmented copies or candidate captures. Each image occupies exactly one row.
+
+Content          Display mode    Playing, controls visible    Paused, controls visible    Playing, controls faded    Total
+Long: regular    Normal                     20                          20                         10                 50
+Long: regular    Fullscreen                 20                          20                         10                 50
+Long: ad         Normal                      6                           6                          3                 15
+Long: ad         Fullscreen                  6                           6                          3                 15
+Shorts           Normal                     26                          26                         13                 65
+Shorts           Fullscreen                 26                          26                         13                 65
+TOTAL                                     104                         104                         52                260
+
+Therefore:
+- Long = 130, including exactly 30 ad captures; 65 normal and 65 fullscreen.
+- Shorts = 130; 65 normal and 65 fullscreen.
+- Each content form has 52 playing/visible, 52 paused/visible and 26 playing/faded captures.
+
+"Controls faded" means the transient center feedback and hover player controls have faded where the site permits. Persistent controls, side action buttons, tracks and other remaining targets still need annotations. It does not mean the image must have an empty label file. If the current UI keeps a control permanently visible, document it and do not hide it artificially.
+
+Start with a small pilot covering Long, Shorts, playback transitions and both display modes. Eligible pilot captures may count toward the quotas after review. Verify capture dimensions, browser control, timing and annotation geometry before scaling up.
+
+2. BROWSERS, FULLSCREEN AND ORIGINAL SCREENSHOTS
+
+Use Chrome and Safari if both are installed and controllable. Aim for 65 Long and 65 Shorts from each browser, including 15 Long ad captures per browser. Split each principal state/display row as evenly as possible; assign the unavoidable odd counts alternately. If only one browser is controllable, complete the collection there and report that the dataset covers only that browser. Do not imply untested browser coverage.
+
+Keep browser zoom at 100%. Use at least two sensible viewport sizes across normal-view captures where the tools support resizing. Record actual CSS viewport dimensions, original PNG dimensions, device-pixel ratio, browser/version and macOS version. Include both YouTube light and dark themes where readily available, with a reasonable spread rather than collecting everything in one theme. Preserve the real macOS/browser rendering; do not spoof mobile devices or change CSS to simulate another layout.
+
+Normal means the ordinary YouTube watch page or genuine Shorts feed, with neither player fullscreen nor browser-window fullscreen. Keep Long normal-view screenshots in the standard watch layout; record theater mode separately if any additional examples use it.
+
+For fullscreen, prefer YouTube's native player fullscreen and verify that it actually entered fullscreen. Browser-window fullscreen and theater mode are different from player fullscreen. Record display_mode, fullscreen_kind, player_fullscreen and browser_fullscreen independently.
+
+For Shorts, first test whether the current Shorts player offers genuine native player fullscreen. If it does, use it. If it does not, use actual macOS browser-window fullscreen for the 65 fullscreen-display Shorts captures and explicitly record fullscreen_kind=browser and player_fullscreen=false. Retain the genuine Shorts feed; do not open the same video in a regular /watch player and call that fullscreen Shorts. Report how many captures use player fullscreen versus browser fullscreen. Browser fullscreen does not establish the presence of a YouTube fullscreen icon.
+
+Capture the currently rendered browser content at native screenshot resolution, using permitted capture tools. Keep a consistent policy for excluding browser chrome and macOS desktop UI; record the exact capture rectangle. Fullscreen images may naturally contain only the player. Do not use stitched full-page screenshots, downloaded video frames, synthetic UI or images generated from HTML/SVG as originals. Never burn annotation overlays into training PNGs. Keep untouched originals and QA overlays separately.
+
+3. VIDEO DIVERSITY AND STATE BALANCE
+
+Use genuine /shorts/ views for Shorts and standard watch views for Long. Classify content form from the player experience and source URL, not duration, vertical aspect ratio or icon count. A one-minute regular watch video can still be Long in this dataset's terminology.
+
+Prefer at least 40 distinct regular Long video IDs and at least 65 distinct Shorts IDs, spread across channels and content types. Avoid a dataset dominated by football or one channel. Include varied backgrounds: dark, bright, textured, flat, animated, live-action and text-heavy video content. Exclude live streams and loading/error screens from this defined collection.
+
+Use no more than three regular Long captures per source video and two Shorts captures per source video across all browsers, except a documented case needed to cover a rare, real UI appearance. A repeated video must have meaningfully different playback state, display mode or control appearance; a later timestamp alone is not sufficient diversity. Detect exact and near duplicates before accepting them.
+
+Aim for approximately 65 audio-on and 65 muted captures within each 130-image content form. Balance audio state within both screen modes and visible-control rows where possible. Record the actual muted/volume state separately from whether a speaker glyph is visible. Do not place a volume annotation where the icon is hidden.
+
+Spread eligible frames across early, middle and late progress positions. Include real captions on/off and autoplay on/off appearances where these controls exist. Use some playlist videos to obtain genuine previous/next controls. Record actual coverage and absence; do not force unsupported controls onto this platform.
+
+4. RELIABLY CAPTURE PLAY, PAUSE, TRACKS AND PLAYHEADS
+
+Move the pointer over the player or operate its actual Play/Pause control to reveal the relevant UI. Use visible buttons first; keyboard shortcuts can assist after confirming player focus and behavior. On the standard player, K toggles playback, M toggles mute and F toggles fullscreen. Verify the resulting state each time rather than assuming the command worked. Shorts can behave differently, so test their actual controls in the pilot.
+
+Distinguish:
+- Actual playback state: playing or paused.
+- The action represented by a persistent button: Pause usually means clicking it would pause playback; Play would resume it.
+- Transient center feedback: the glyph can represent the action just performed and does not by itself prove current playback state.
+
+Record these separately. Never swap play and pause annotations merely to make the metadata match. Annotate every visible occurrence, including both a center feedback glyph and a separate toolbar button when both are truly present.
+
+For the visible-control rows, obtain a real visible Play or Pause target whenever the UI supports it. Aim for comparable numbers of actual Play and Pause instances in each content form and display mode. Deliberately include transient center Play and center Pause examples in Shorts where the browser exposes them. Capture promptly after interaction. If permitted and supported, a brief burst or local screen recording may supply candidate frames of short-lived feedback; retain the selected frame's actual timestamp and provenance, and do not count multiple adjacent near-identical frames as independent examples. Do not bypass tool restrictions to obtain a burst.
+
+Reveal progress tracks and scrubber markers through ordinary hover/pause interactions. Hover over the track when needed, then move away enough to avoid covering the glyph or filling the frame with a tooltip; verify the saved frame. Some interfaces show a playhead only during hover or interaction, not only when paused. Target visible playheads in at least 80 of the 100 regular Long images and at least 80 Shorts images where achievable. Also retain legitimate track-without-marker examples. Report achieved support and the reason for any shortfall; do not invent markers.
+
+Wait for a stable state before normal captures, while preserving intentional brief center feedback when it is a target. If a screenshot occurs after feedback fades, it is a faded candidate, not a positive Play/Pause example. Capture actual video state and element information as close to the screenshot as possible, recording timing uncertainty. Reject captures whose state or visible controls cannot be resolved reliably.
+
+5. THE 30 LONG AD CAPTURES
+
+Collect genuine ads served in the Long watch player's video area, not ordinary promotional videos, recommendation cards or sidebar ads masquerading as in-stream ads. Keep 15 normal and 15 fullscreen as specified above. Use diverse creative content; aim for at least 10 distinct ad creatives and five advertisers, with no more than three captures per creative. Repeated creative captures must differ in useful state or layout.
+
+Aim for roughly half with an actual available Skip control and half in a genuine unskippable/countdown phase, while preserving the main playback quotas. Include visible ad progress tracks, advertiser/CTA panels, ad information and menu controls when genuinely present. Seek at least 24 clear ad_progress_bar positives among the 30 ad images if the UI renders them.
+
+Only label skip_ad when the actual actionable Skip text/button is available, including its adjacent skip glyph. A countdown saying the ad can be skipped later is not an available skip_ad button. Only label the actual visible ad track as ad_progress_bar. If regular watch-page controls remain below the ad player, annotate them too, but do not confuse their meaning with controls embedded in the ad's video imagery.
+
+Ads depend on the account, region, serving inventory and browser settings. Check whether a Premium session or an existing blocker explains their absence, and report that finding. Do not repeatedly refresh to manufacture impressions, fabricate ads or click advertiser/Install/Learn more links. Use normal navigation and wait for ordinarily served ads. Keep an honest pending quota if the required real ad states cannot be obtained. Save partial work and give the exact remaining counts and external condition needed to finish; never substitute regular frames for the missing 30 ad captures.
+
+6. ANNOTATE ALL VISIBLE SUPPORTED CONTROLS
+
+Use the following canonical 43-class source order, compatible with my existing iPhone/iPad dataset. Save class_map.json with zero-based IDs exactly in this order:
+
+skip_ad, progress_bar, playhead, play, pause, volume_on, volume_muted,
+fullscreen, exit_fullscreen, previous, next, seek_backward, seek_forward,
+like, dislike, comments, share, remix, sound, save, search, more_options,
+settings, captions, autoplay, time_display, more_videos, show_cards, ask,
+minimize_player, cast, hide_controls, subscribe, channel, download,
+report_problem, back, hide_content, visit_advertiser, ad_info,
+ad_more_options, ad_cta, ad_progress_bar
+
+Annotate every visible instance of these classes on the current player, current video's action area and active ad panel. Several controls of the same class may be valid. Do not label controls depicted inside the playing video, prerecorded app demonstrations or ad artwork as live YouTube controls. Browser toolbar buttons and macOS controls are outside the YouTube annotation scope. Log visible YouTube controls outside the vocabulary, such as an unsupported theater-mode icon, in an unmapped-controls report instead of forcing them into a wrong class.
+
+Use browser accessibility/DOM labels and element rectangles to identify candidates when the tools provide them. Use the actual screenshot to determine visibility and final glyph geometry. DOM hit areas, invisible SVG nodes, zero-opacity controls, hidden sliders and offscreen elements are not ground-truth boxes. Retain available raw element data for diagnosis. A missing or failing accessibility property must not abort a usable screenshot or turn an uncertain element into a positive annotation.
+
+All accepted boxes require visual review, including high-zoom crops of small controls. Existing detector predictions are candidate suggestions only. Correct missing labels, duplicate boxes, count/text boxes and false positives before approving an image. Save uncertain candidates separately; they do not count toward the 260 approved images.
+
+Geometry rules:
+- Icon: enclose the complete visible glyph, including faint strokes/antialiasing, with approximately 18% padding of glyph width on EACH horizontal side and 18% of glyph height on EACH vertical side. Exclude adjacent labels, counts and circular tap backgrounds. Do not expand a small Pause box to the whole feedback disc. Do not apply the padding twice.
+- Subscribe: the entire visible Subscribe button, text and button background.
+- Skip ad: complete visible Skip text plus the adjacent skip glyph, retaining this existing policy.
+- Other text buttons such as visit_advertiser and ad_cta: the visible button/pill, or visible text bounds with modest padding when there is no visible button background. Keep separate CTA buttons as separate instances.
+- time_display: actual visible player time text. Do not annotate arbitrary numbers in video content.
+- Regular/ad progress bar: full visible width of the corresponding track, vertically centered on the actual track. Minimum box height approximately 1.2-1.5% of the original PNG height; use 1.35% as the default. Clip only at image boundaries. Do not include an unrelated volume slider or scrollbar.
+- Playhead: a separate box around a genuinely visible scrubber marker. Its center must lie inside the associated track box; preserve association metadata. No estimate from currentTime/duration and no marker invented at the end of the colored segment.
+- volume_on/volume_muted: use the actual speaker glyph. An action named Unmute generally indicates the current muted state, while Mute indicates current audio-on state; verify against pixels and available state.
+- fullscreen/exit_fullscreen: label the visible button's actual action once. Do not put both labels on one glyph, and do not infer the class simply from screen orientation or browser fullscreen.
+- like/comments/save/etc.: enclose the glyph, never the adjacent number such as 516K. Preserve disabled/dim but visibly rendered controls and record their state.
+
+Save raw pixel xyxy coordinates against the exact saved PNG dimensions, plus normalized YOLO labels calculated from those same coordinates. Handle Retina scaling and browser crop offsets explicitly. A CSS rectangle is not automatically a screenshot-pixel rectangle.
+
+7. RECORD STATES AND PROVENANCE IN JSON
+
+Give every capture a unique stable record_id. Save a JSON sidecar containing:
+- schema version, record_id, capture timestamp, source YouTube URL and video ID, title/channel where available, session ID and source group ID.
+- platform=youtube, os=macos, browser/version, actual macOS version, device/display identity where available.
+- content_form=full_video or short_video; ad_visible; ad creative/advertiser identity when observable; which source video was playing beneath an ad.
+- display_mode=normal or fullscreen; fullscreen_kind=none/player/browser; player_fullscreen; browser_fullscreen; theater_mode; theme; zoom.
+- original image dimensions, SHA256 of exact PNG bytes, CSS viewport, device-pixel ratio, capture rectangle, current player rectangle and the documented CSS-to-PNG transform.
+- actual playback state, controls visibility, center_feedback=play/pause/none/unknown, audio state, captions/autoplay state where observable, and skip availability.
+- screenshot and state/element-observation timestamps, evidence and any uncertainty. Use unknown/null for unobserved values.
+- annotations with class name/ID, pixel xyxy, evidence/source, actual visible state and review status/reviewer. Preserve raw candidate geometry separately.
+
+Capture-state metadata must describe the saved frame and verified state, not just what the capture plan requested. Keep the requested quota row separately as planned_state. Retain future manual state corrections with their history. Do not manufacture boxes from state values.
+
+8. VALIDATION, GROUPING AND DELIVERY
+
+Keep a resumable inventory and live quota report. Before completion verify:
+- 130 approved Long images, exactly 100 regular + 30 ads, and 130 approved Shorts.
+- Every row of the allocation table and both display modes, with native-player/browser fullscreen reported separately.
+- Per-browser, video/channel, theme, audio, actual Play/Pause, visible marker and ad-track coverage; report every unmet secondary target.
+- Exact PNG/metadata/label ID matches, valid hashes, correct dimensions and class IDs, finite nonempty in-bounds boxes and exact normalized/pixel-coordinate round trips.
+- No duplicate annotations, count-as-icon mistakes, fabricated hidden controls, clipped glyphs, oversized tap-disc boxes or regular/ad-track confusion.
+- No visible supported targets silently left unannotated. Review all originals and small-glyph crops; keep QA overlays outside training images.
+
+Group captures by source video across browsers, repeated ad creative/campaign and near-duplicate/capture sequences before any split. Assign connected groups wholly to train/validation/test, approximately 70/15/15. When supplied existing iPhone/iPad manifests, respect existing uncontaminated assignments for overlapping sources; disclose conflicts. If they are unavailable, mark the new Mac split provisional and require reconciliation before merging. Keep unrelated sources separate so a single browser session does not unnecessarily join every video into one group.
+
+Do not augment before grouping/splitting. This task delivers 260 real original screenshots; do not inflate the count with crops, resizes or augmentation. Later augmentation may use training images only. Clearly separate valid no-target negatives from incomplete labels.
+
+Create a timestamped output directory in the local workspace containing original images/, YOLO labels/, metadata/, raw element snapshots when available, QA overlays/crops, class_map.json, manifest.jsonl, split_manifest.csv, coverage reports, review log, SHA256SUMS and README with reproducible collection/export/validation commands and known limitations. Supply a portable archive of the dataset and the collection/validation code actually used.
+
+Also create a separate CORE_15 export view for the final model without discarding the broad source annotations. Controls IDs in order: play, pause, volume, fullscreen, previous, next, like, dislike, seek_backward, seek_forward, captions, skip_ad. Seek IDs in order: progress_bar, playhead, ad_progress_bar. Map volume_on/volume_muted to volume and fullscreen/exit_fullscreen to fullscreen only in this view, preserving states in source metadata. Document every remapping. Supply separate controls/seek YOLO configs and retain eligible negative images for each task. The existing reference has 12 controls + 2 seek classes; adding ad_progress_bar gives 15 total labels.
+
+Finish with the exact accepted counts, state/display/browser table, class-instance coverage, unique video/ad-group counts, output path and unresolved limitations. A class absent from real macOS YouTube UI has zero support; do not claim all 43 classes were collected. If ads, fullscreen support, capture permissions or tool timing prevent a requirement, preserve completed work and state the precise shortfall instead of claiming a perfect or complete dataset.
+
+Official interaction references:
+https://support.google.com/youtube/answer/7631406
+https://support.google.com/youtube/answer/72689
+https://support.google.com/youtube/answer/12319243?co=GENIE.Platform%3DDesktop
