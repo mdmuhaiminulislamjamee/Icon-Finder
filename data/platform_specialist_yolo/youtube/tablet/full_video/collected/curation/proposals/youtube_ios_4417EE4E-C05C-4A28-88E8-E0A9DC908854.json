@@ -1,0 +1,59 @@
+{
+  "schema": "studio_annotation_proposals_v1",
+  "geometry_policy_version": "media_control_visual_geometry_v3",
+  "image_sha256": "9a3fbea4012bb0e47ab71a3cc76bc340ddd1a618361c00b00a2171a266a02dfe",
+  "proposals": [],
+  "geometry_diagnostics": [
+    {
+      "annotation_index": 0,
+      "class": "fullscreen",
+      "reason": "Verified the direction of the two fullscreen arrows"
+    },
+    {
+      "annotation_index": 1,
+      "class": "subscribe",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 2,
+      "class": "like",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 3,
+      "class": "dislike",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 4,
+      "class": "share",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 5,
+      "class": "download",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 6,
+      "class": "save",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 7,
+      "class": "report_problem",
+      "reason": "Current annotation geometry"
+    },
+    {
+      "annotation_index": 8,
+      "class": "progress_bar",
+      "reason": "Current annotation geometry"
+    }
+  ],
+  "superseded_proposals": [],
+  "warnings": [
+    "Zoom in to review each replacement. Draw any ambiguous bounds manually."
+  ],
+  "record_id": "youtube_ios_4417EE4E-C05C-4A28-88E8-E0A9DC908854",
+  "generated_at": "2026-11-24T08:44:43.301615+00:00"
+}

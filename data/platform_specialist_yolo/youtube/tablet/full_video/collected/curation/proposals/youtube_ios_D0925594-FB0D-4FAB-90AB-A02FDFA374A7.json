@@ -1,0 +1,810 @@
+{
+  "schema": "studio_annotation_proposals_v1",
+  "image_sha256": "7b36061fa3821969214472ec9a6068e58bf576941cc6878e3b795be899c0dfa9",
+  "proposals": [
+    {
+      "review_required": false,
+      "resource_id": "id.ui.generic.button",
+      "source_label": "Collapse video",
+      "visible_evidence": "native_pixel_localization",
+      "accessibility_element_index": 57,
+      "xyxy": [
+        56.0,
+        62.0,
+        96.0,
+        84.0
+      ],
+      "geometry_source": "native_pixel_localization",
+      "geometry_reviewed": true,
+      "source": "studio_icon_geometry",
+      "geometry_policy": "icon_only",
+      "descriptor": "Padded the visible pixels",
+      "class": "minimize_player",
+      "interaction_xyxy": [
+        32,
+        28,
+        120,
+        116
+      ],
+      "visual_xyxy": [
+        56,
+        62,
+        96,
+        84
+      ],
+      "localization_region_xyxy": [
+        32,
+        28,
+        120,
+        116
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        62.0,
+        65.0,
+        90.0,
+        81.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "geometry_policy": "icon_only",
+      "interaction_xyxy": [
+        1636,
+        20,
+        1724,
+        108
+      ],
+      "visible_evidence": "native_pixel_localization",
+      "accessibility_element_index": 61,
+      "geometry_source": "native_pixel_localization",
+      "descriptor": "Padded the visible pixels",
+      "resource_id": "id.mdx.playbackroute.button",
+      "class": "cast",
+      "xyxy": [
+        1650.0,
+        39.0,
+        1710.0,
+        89.0
+      ],
+      "visual_xyxy": [
+        1650,
+        39,
+        1710,
+        89
+      ],
+      "source": "studio_icon_geometry",
+      "geometry_reviewed": true,
+      "review_required": false,
+      "source_label": "Cast",
+      "localization_region_xyxy": [
+        1636,
+        20,
+        1724,
+        108
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1658.0,
+        46.0,
+        1702.0,
+        82.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "visual_xyxy": [
+        1746,
+        39,
+        1806,
+        89
+      ],
+      "xyxy": [
+        1746.0,
+        39.0,
+        1806.0,
+        89.0
+      ],
+      "geometry_reviewed": true,
+      "source_label": "Captions Unavailable",
+      "interaction_xyxy": [
+        1732,
+        20,
+        1820,
+        108
+      ],
+      "class": "captions",
+      "geometry_policy": "icon_only",
+      "source": "studio_icon_geometry",
+      "resource_id": "id.player.watch.captions.button",
+      "accessibility_element_index": 63,
+      "descriptor": "Padded the visible pixels",
+      "visible_evidence": "native_pixel_localization",
+      "review_required": false,
+      "geometry_source": "native_pixel_localization",
+      "localization_region_xyxy": [
+        1732,
+        20,
+        1820,
+        108
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1754.0,
+        46.0,
+        1798.0,
+        82.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "visible_evidence": "native_pixel_localization",
+      "xyxy": [
+        1843.0,
+        34.0,
+        1900.0,
+        94.0
+      ],
+      "source_label": "Player settings",
+      "geometry_policy": "icon_only",
+      "visual_xyxy": [
+        1843,
+        34,
+        1900,
+        94
+      ],
+      "geometry_source": "native_pixel_localization",
+      "resource_id": "id.player.overflow.button",
+      "review_required": false,
+      "class": "settings",
+      "geometry_reviewed": true,
+      "source": "studio_icon_geometry",
+      "interaction_xyxy": [
+        1828,
+        20,
+        1916,
+        108
+      ],
+      "accessibility_element_index": 65,
+      "descriptor": "Padded the visible pixels",
+      "localization_region_xyxy": [
+        1828,
+        20,
+        1916,
+        108
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1851.0,
+        42.0,
+        1892.0,
+        86.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "geometry_source": "pixel_transport_shape",
+      "xyxy": [
+        713.0,
+        1367.0,
+        763.0,
+        1411.0
+      ],
+      "geometry_reviewed": true,
+      "visual_xyxy": [
+        713,
+        1367,
+        763,
+        1411
+      ],
+      "source_label": "Previous video",
+      "resource_id": "id.player.previous.button",
+      "visible_evidence": "native_pixel_localization",
+      "class": "previous",
+      "descriptor": "Verified centered playback glyph",
+      "geometry_policy": "icon_only",
+      "review_required": false,
+      "accessibility_element_index": 74,
+      "interaction_xyxy": [
+        690,
+        1341,
+        786,
+        1437
+      ],
+      "source": "studio_icon_geometry",
+      "localization_region_xyxy": [
+        690,
+        1341,
+        786,
+        1437
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        720,
+        1373,
+        756,
+        1405
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "geometry_reviewed": true,
+      "visual_xyxy": [
+        934,
+        1345,
+        1020,
+        1433
+      ],
+      "interaction_xyxy": [
+        914,
+        1333,
+        1026,
+        1445
+      ],
+      "xyxy": [
+        934.0,
+        1345.0,
+        1020.0,
+        1433.0
+      ],
+      "visible_evidence": "native_pixel_localization",
+      "source_label": "Play",
+      "resource_id": "id.player.play.button",
+      "descriptor": "Verified centered playback glyph",
+      "source": "studio_icon_geometry",
+      "geometry_policy": "icon_only",
+      "accessibility_element_index": 78,
+      "review_required": false,
+      "class": "play",
+      "geometry_source": "pixel_transport_shape",
+      "localization_region_xyxy": [
+        914,
+        1333,
+        1026,
+        1445
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        946,
+        1357,
+        1008,
+        1421
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "interaction_xyxy": [
+        1808,
+        2519,
+        1928,
+        2639
+      ],
+      "xyxy": [
+        1843.0,
+        2554.0,
+        1893.0,
+        2604.0
+      ],
+      "geometry_policy": "icon_only",
+      "geometry_reviewed": true,
+      "source": "studio_icon_geometry",
+      "class": "exit_fullscreen",
+      "visible_evidence": "Visible pair of inward arrows",
+      "resource_id": "id.player.watch.exit_fullscreen.button",
+      "source_label": "Exit full screen",
+      "descriptor": "Verified the direction of the two fullscreen arrows",
+      "review_required": false,
+      "visual_xyxy": [
+        1843,
+        2554,
+        1893,
+        2604
+      ],
+      "geometry_source": "pixel_fullscreen_arrows",
+      "accessibility_element_index": 99,
+      "localization_region_xyxy": [
+        1808,
+        2519,
+        1928,
+        2639
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        1850,
+        2561,
+        1886,
+        2597
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "geometry_policy": "visible_track",
+      "accessibility_element_index": 103,
+      "xyxy": [
+        36.0,
+        2619.0,
+        1904.0,
+        2657.0
+      ],
+      "geometry_source": "pixel_timeline",
+      "source_label": "Track Position",
+      "visual_xyxy": [
+        36,
+        2619,
+        1904,
+        2657
+      ],
+      "interaction_xyxy": [
+        36,
+        2530,
+        1904,
+        2642
+      ],
+      "review_required": false,
+      "visible_evidence": "Observed thin red/neutral seek track with two visible boundaries",
+      "class": "progress_bar",
+      "geometry_reviewed": true,
+      "descriptor": "Pixel-localized seek track and visible thumb",
+      "source": "studio_icon_geometry",
+      "resource_id": "id.player.scrubber.slider",
+      "localization_region_xyxy": [
+        36,
+        2530,
+        1904,
+        2642
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        36,
+        2634,
+        1904,
+        2642
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "xyxy": [
+        35.0,
+        2680.0,
+        83.0,
+        2730.0
+      ],
+      "descriptor": "Padded the visible pixels",
+      "geometry_reviewed": true,
+      "interaction_xyxy": [
+        12,
+        2658,
+        106,
+        2754
+      ],
+      "geometry_policy": "icon_only",
+      "class": "like",
+      "review_required": false,
+      "resource_id": "id.video.like.button",
+      "source_label": "like this video along with 89 other people",
+      "accessibility_element_index": 107,
+      "geometry_source": "native_pixel_localization",
+      "source": "studio_icon_geometry",
+      "visible_evidence": "native_pixel_localization",
+      "visual_xyxy": [
+        35,
+        2680,
+        83,
+        2730
+      ],
+      "localization_region_xyxy": [
+        12,
+        2658,
+        106,
+        2754
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        39.0,
+        2684.0,
+        79.0,
+        2726.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "interaction_xyxy": [
+        106,
+        2658,
+        202,
+        2754
+      ],
+      "source": "studio_icon_geometry",
+      "geometry_policy": "icon_only",
+      "xyxy": [
+        131.0,
+        2682.0,
+        178.0,
+        2732.0
+      ],
+      "source_label": "Dislike this video",
+      "geometry_reviewed": true,
+      "visible_evidence": "native_pixel_localization",
+      "review_required": false,
+      "class": "dislike",
+      "descriptor": "Padded the visible pixels",
+      "geometry_source": "native_pixel_localization",
+      "accessibility_element_index": 109,
+      "resource_id": "id.video.dislike.button",
+      "visual_xyxy": [
+        131,
+        2682,
+        178,
+        2732
+      ],
+      "localization_region_xyxy": [
+        106,
+        2658,
+        202,
+        2754
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        135.0,
+        2686.0,
+        174.0,
+        2728.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "accessibility_element_index": 111,
+      "source_label": "Comments",
+      "geometry_policy": "icon_only",
+      "interaction_xyxy": [
+        202,
+        2658,
+        298,
+        2754
+      ],
+      "xyxy": [
+        224.0,
+        2682.0,
+        276.0,
+        2732.0
+      ],
+      "source": "studio_icon_geometry",
+      "descriptor": "Padded the visible pixels",
+      "visible_evidence": "native_pixel_localization",
+      "visual_xyxy": [
+        224,
+        2682,
+        276,
+        2732
+      ],
+      "geometry_reviewed": true,
+      "review_required": false,
+      "class": "comments",
+      "resource_id": "id.elements.button",
+      "geometry_source": "native_pixel_localization",
+      "localization_region_xyxy": [
+        202,
+        2658,
+        298,
+        2754
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        228.0,
+        2686.0,
+        272.0,
+        2728.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "accessibility_element_index": 113,
+      "geometry_source": "native_pixel_localization",
+      "class": "save",
+      "xyxy": [
+        324.0,
+        2682.0,
+        368.0,
+        2731.0
+      ],
+      "resource_id": "id.video.add_to.button",
+      "descriptor": "Padded the visible pixels",
+      "source": "studio_icon_geometry",
+      "visual_xyxy": [
+        324,
+        2682,
+        368,
+        2731
+      ],
+      "interaction_xyxy": [
+        298,
+        2658,
+        394,
+        2754
+      ],
+      "source_label": "Save to playlist",
+      "review_required": false,
+      "geometry_reviewed": true,
+      "geometry_policy": "icon_only",
+      "visible_evidence": "native_pixel_localization",
+      "localization_region_xyxy": [
+        298,
+        2658,
+        394,
+        2754
+      ],
+      "geometry_parent_source": "ios_xctest_accessibility",
+      "visible_content_xyxy": [
+        328.0,
+        2686.0,
+        364.0,
+        2727.0
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3"
+    },
+    {
+      "class": "autoplay",
+      "xyxy": [
+        1532.0,
+        40.0,
+        1612.0,
+        88.0
+      ],
+      "interaction_xyxy": [
+        1532.0,
+        40.0,
+        1604.0,
+        94.0
+      ],
+      "geometry_policy": "visible_toggle",
+      "geometry_status": "interaction_region",
+      "visibility_unconfirmed": false,
+      "accessibility_element_index": 60,
+      "source": "studio_accessibility_matcher",
+      "source_label": "",
+      "resource_id": "id.autoplay.toggle.button",
+      "descriptor": "identifier: id.autoplay.toggle.button",
+      "review_required": false,
+      "visible_evidence": "Visible Autoplay capsule with on glyph",
+      "localization_region_xyxy": [
+        1532,
+        40,
+        1604,
+        94
+      ],
+      "geometry_parent_source": "studio_accessibility_matcher",
+      "visual_xyxy": [
+        1532,
+        40,
+        1612,
+        88
+      ],
+      "visible_content_xyxy": [
+        1532,
+        40,
+        1612,
+        88
+      ],
+      "geometry_source": "pixel_autoplay_toggle",
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "geometry_reviewed": true,
+      "autoplay_state": "on"
+    },
+    {
+      "class": "next",
+      "xyxy": [
+        1177.0,
+        1367.0,
+        1227.0,
+        1411.0
+      ],
+      "interaction_xyxy": [
+        1154.0,
+        1341.0,
+        1250.0,
+        1437.0
+      ],
+      "geometry_policy": "icon_only",
+      "geometry_status": "interaction_region",
+      "visibility_unconfirmed": false,
+      "accessibility_element_index": 82,
+      "source": "studio_accessibility_matcher",
+      "source_label": "Next video",
+      "resource_id": "id.player.next.button",
+      "descriptor": "label: Next video",
+      "review_required": false,
+      "visible_evidence": "Accessibility supplies semantics and interaction bounds; verify visible geometry",
+      "localization_region_xyxy": [
+        1154,
+        1341,
+        1250,
+        1437
+      ],
+      "geometry_parent_source": "studio_accessibility_matcher",
+      "visual_xyxy": [
+        1177,
+        1367,
+        1227,
+        1411
+      ],
+      "visible_content_xyxy": [
+        1184,
+        1373,
+        1220,
+        1405
+      ],
+      "geometry_source": "pixel_transport_shape",
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "geometry_reviewed": true
+    },
+    {
+      "class": "playhead",
+      "xyxy": [
+        138.0,
+        2626.0,
+        162.0,
+        2650.0
+      ],
+      "interaction_xyxy": [
+        36.0,
+        2530.0,
+        1904.0,
+        2642.0
+      ],
+      "geometry_policy": "visible_marker",
+      "geometry_status": "visual_candidate",
+      "visibility_unconfirmed": false,
+      "accessibility_element_index": 103,
+      "source": "studio_timeline_pixels",
+      "source_label": "Track Position",
+      "resource_id": "id.player.scrubber.slider",
+      "descriptor": "identifier: id.player.scrubber.slider",
+      "review_required": false,
+      "visible_evidence": "Observed round thumb protruding above and below the seek track; no time/percentage estimate",
+      "visual_xyxy": [
+        138,
+        2626,
+        162,
+        2650
+      ],
+      "geometry_source": "pixel_timeline",
+      "localization_region_xyxy": [
+        36,
+        2530,
+        1904,
+        2642
+      ],
+      "geometry_parent_source": "studio_accessibility_matcher",
+      "visible_content_xyxy": [
+        139,
+        2626,
+        161,
+        2650
+      ],
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "geometry_reviewed": true
+    },
+    {
+      "class": "more_options",
+      "xyxy": [
+        422.0,
+        2698.0,
+        462.0,
+        2714.0
+      ],
+      "interaction_xyxy": [
+        394.0,
+        2658.0,
+        494.0,
+        2754.0
+      ],
+      "geometry_policy": "icon_only",
+      "geometry_status": "interaction_region",
+      "visibility_unconfirmed": false,
+      "accessibility_element_index": 115,
+      "source": "studio_accessibility_matcher",
+      "source_label": "",
+      "resource_id": "id.elements.button",
+      "descriptor": "Unlabeled button in the video action row beside Save",
+      "review_required": false,
+      "visible_evidence": "Accessibility supplies semantics and interaction bounds; verify visible geometry",
+      "ellipsis_orientation": "horizontal",
+      "localization_region_xyxy": [
+        394,
+        2658,
+        494,
+        2754
+      ],
+      "geometry_parent_source": "studio_accessibility_matcher",
+      "visual_xyxy": [
+        422,
+        2698,
+        462,
+        2714
+      ],
+      "visible_content_xyxy": [
+        426,
+        2702,
+        458,
+        2710
+      ],
+      "geometry_source": "pixel_components",
+      "geometry_policy_version": "media_control_visual_geometry_v3",
+      "geometry_reviewed": true
+    },
+    {
+      "class": "time_display",
+      "geometry_policy": "text_readout",
+      "visual_xyxy": [
+        48,
+        2567,
+        182,
+        2594
+      ],
+      "accessibility_element_index": 91,
+      "review_required": false,
+      "geometry_reviewed": true,
+      "interaction_xyxy": [
+        36,
+        2557,
+        195,
+        2602
+      ],
+      "descriptor": "27 seconds elapsed of 7 minutes 18 seconds",
+      "source": "ios_xctest_accessibility",
+      "geometry_source": "native_ocr",
+      "visible_evidence": "native_ocr",
+      "source_label": "27 seconds elapsed of 7 minutes 18 seconds",
+      "xyxy": [
+        48.0,
+        2567.0,
+        182.0,
+        2594.0
+      ],
+      "resource_id": "id.timestamp.toggle.view"
+    },
+    {
+      "class": "more_videos",
+      "xyxy": [
+        1768.0,
+        2658.0,
+        1928.0,
+        2754.0
+      ],
+      "visual_xyxy": [
+        1768,
+        2658,
+        1928,
+        2754
+      ],
+      "interaction_xyxy": [
+        1768.0,
+        2658.0,
+        1928.0,
+        2754.0
+      ],
+      "geometry_policy": "composite_control",
+      "geometry_source": "native_pixel_localization",
+      "geometry_reviewed": true,
+      "review_required": false,
+      "source": "studio_accessibility_matcher",
+      "descriptor": "More videos compact thumbnail button",
+      "source_label": "More videos"
+    }
+  ],
+  "warnings": [],
+  "accessibility_diagnostics": [],
+  "superseded_proposals": [],
+  "geometry_diagnostics": [],
+  "geometry_policy_version": "media_control_visual_geometry_v3",
+  "template_classes": {},
+  "model_status": {
+    "mode": "disabled",
+    "used": false,
+    "replacement_configured": false
+  },
+  "model_classes": [],
+  "temporal_smoothing": "not applied to independent still captures",
+  "record_id": "youtube_ios_D0925594-FB0D-4FAB-90AB-A02FDFA374A7",
+  "generated_at": "2026-11-25T11:57:00.437160+00:00"
+}
