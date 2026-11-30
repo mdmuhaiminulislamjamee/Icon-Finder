@@ -1,0 +1,14 @@
+﻿content_form,example,record_id,preview_path,box_count
+full_video,Portrait normal - Play,youtube_ios_096E0E20-1BD4-4A61-9F88-CCD6547543F3,previews/full_video/01-portrait-normal-play.jpg,20
+full_video,Landscape normal - Pause,youtube_ios_5899182D-F006-4D6D-B2F7-256A244C70FA,previews/full_video/02-landscape-normal-pause.jpg,20
+full_video,Portrait fullscreen - Play,youtube_ios_E0467AE2-9DB2-4EA9-8429-4B50D15AD4CF,previews/full_video/03-portrait-fullscreen-play.jpg,18
+full_video,Landscape fullscreen - Pause,youtube_ios_8FC2264B-F7DC-4496-86FB-315D9C8A6279,previews/full_video/04-landscape-fullscreen-pause.jpg,19
+full_video,Portrait normal - Skippable ad,youtube_ios_CC0FD50F-6E89-4611-9886-56257E4C69F8,previews/full_video/05-portrait-normal-skippable-ad.jpg,19
+full_video,Landscape fullscreen - Ad,youtube_ios_7B5ECD70-4984-4F71-8671-4CFCEBBD8B6A,previews/full_video/06-landscape-fullscreen-ad.jpg,11
+full_video,Portrait fullscreen - Controls hidden,youtube_ios_86ABDA5B-D443-4985-AD89-2E61EE5399F3,previews/full_video/07-portrait-fullscreen-controls-hidden.jpg,0
+short_video,Portrait light - Play,youtube_ios_88BD093F-EB8D-4964-BF05-AF5FCDB24FAD,previews/short_video/01-portrait-light-play.jpg,13
+short_video,Portrait - Pause and playhead,youtube_ios_6CD0437B-7348-41F9-8B58-D295DD92DA9D,previews/short_video/02-portrait-pause-and-playhead.jpg,15
+short_video,Portrait dark - No center icon,youtube_ios_C5FCDC0F-FDB4-4E14-A32F-6469C3FDCE5D,previews/short_video/03-portrait-dark-no-center-icon.jpg,12
+short_video,Landscape dark - Pause and playhead,youtube_ios_761092C0-9329-4CFF-9198-273EC624C769,previews/short_video/04-landscape-dark-pause-and-playhead.jpg,15
+short_video,Landscape light - No center icon,youtube_ios_B98BA674-F4D5-4969-AE6A-9CF601172053,previews/short_video/05-landscape-light-no-center-icon.jpg,12
+short_video,"Landscape dark - Playhead, no center icon",youtube_ios_94AB5E85-6D44-4A64-944B-849F70DC6E6A,previews/short_video/06-landscape-dark-playhead-no-center-icon.jpg,14

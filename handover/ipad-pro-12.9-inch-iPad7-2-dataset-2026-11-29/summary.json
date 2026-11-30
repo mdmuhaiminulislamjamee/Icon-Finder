@@ -1,0 +1,50 @@
+{
+  "device": "iPad Pro 12.9-inch (2nd generation)",
+  "model": "iPad7,2",
+  "device_key": "ios-75a02bc41719d3e6fcf324d0",
+  "total_images": 60,
+  "annotated_previews": 13,
+  "categories": {
+    "full_video": {
+      "reviewed": 34,
+      "needs_review": 0,
+      "reviewed_boxes": 570
+    },
+    "short_video": {
+      "reviewed": 26,
+      "needs_review": 0,
+      "reviewed_boxes": 339
+    }
+  },
+  "reviewed_classes": 37,
+  "image_sizes": [
+    {
+      "subset": "reviewed",
+      "content_form": "full_video",
+      "width": 2048,
+      "height": 2732,
+      "images": 19
+    },
+    {
+      "subset": "reviewed",
+      "content_form": "full_video",
+      "width": 2732,
+      "height": 2048,
+      "images": 15
+    },
+    {
+      "subset": "reviewed",
+      "content_form": "short_video",
+      "width": 2048,
+      "height": 2732,
+      "images": 13
+    },
+    {
+      "subset": "reviewed",
+      "content_form": "short_video",
+      "width": 2732,
+      "height": 2048,
+      "images": 13
+    }
+  ]
+}
