@@ -62,6 +62,49 @@ selected number of seconds. It stops when a capture fails or needs attention.
 The dashboard checks the final XCTest summary as well as process exit status;
 an exit code of zero alone is not evidence of a successful capture.
 
+### Native app handover: 28 November 2026
+
+The connected iPad's MediaCollector and Capture Runner were verified as version
+1.1, build **2026112803**, matching `New handover/TEST-RESULTS.md`. Both keep the
+existing bundle identifiers and accessibility sidecar schema. The Windows
+dashboard retains its own annotation modules: the kit's optional older drop-ins
+would discard subsequent glyph, ad-panel, Shorts and curation fixes.
+
+**Capture details (optional)** adds independent native runner inputs:
+
+- **Device orientation** defaults to following the device; explicit portrait or
+  landscape directions request rotation before capture (`CAPTURE_ORIENTATION`).
+- **Video fullscreen label** defaults to native inference, unless the existing
+  Full Screen On/Off capture state is selected. An explicit label takes priority
+  (`PLAYER_FULLSCREEN=true/false`). This labels the video state; it does not tap
+  the fullscreen button or require a fullscreen video.
+- **Theme label** records Light or Dark (`THEME`). Set the actual app theme first.
+- **Source video URL** records `context.source` (`CONTENT_URL`). Supplying the real
+  video URL helps keep captures of the same video together during ML splitting.
+
+Single and continuous capture use the same options. Playback state is preserved
+independently. The gallery shows native fullscreen and theme metadata when known.
+Existing manual per-image capture-state edits continue to take priority.
+
+The native app fixes the iPadOS landscape raster and exports an upright PNG.
+The importer saves those exact PNG bytes without resizing or rotating them
+again. `screen_points_to_pixels`, `capture_geometry`, timing, orientation and
+fullscreen metadata remain in the imported sidecar/raw record and handover
+exports. Fullscreen geometry errors and timeout logs remain available in
+**View Log**. The 180-second runner timeout is retained.
+
+Open YouTube so it fills the iPad display, select Shorts or Full Player correctly,
+and let orientation settle. A normal watch page with title/comments is valid.
+The successful capture imports only its new ID; developer test captures and
+older unseen captures are not automatically imported with it. Use Import New
+Captures only when you intend to import all unseen records.
+
+The developer verified portrait and both landscape directions on iPad7,2;
+the Windows transport and ad-panel case were not part of those device tests.
+Native visual boxes still require review. Keep the dashboard's Subscribe whole
+button rule, 18% icon padding, proportionate progress-bar height and observed-only
+playheads; the handover's raw proposals are not approved ground truth.
+
 The class picker uses the source annotation vocabulary independently of any
 trained model. It does not imply those controls are visible or detected. Do not
 add a playhead, pause button or skip-ad button when it is absent from the image.

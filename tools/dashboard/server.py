@@ -79,6 +79,18 @@ def xctest_failure(return_code, log):
         if "Failed to determine hittability of" in reason and "Activation point invalid" in reason:
             return ("The iPad Capture Runner stopped because a control had no valid tap point. "
                     "Install the updated Capture Runner on the iPad.")
+        geometry_failures = (
+            "Capture requires a stable full-screen window", "partial or invalid app frame",
+            "accessibility root or window does not cover app frame", "partial display or raster-scale mismatch",
+            "rotation or frame change before screenshot", "ambiguous portrait raster rotation",
+            "landscape raster lacks a stable rotation direction", "upright PNG disagrees with full display geometry",
+            "orientation or foreground changed during acquisition", "orientation or target window changed during enumeration",
+        )
+        if any(message in text for message in geometry_failures):
+            return ("The Capture Runner could not confirm stable display geometry. "
+                    "Keep the target app filling the iPad display and let rotation finish before retrying. "
+                    "A normal video page is supported; the video itself does not need to be fullscreen. "
+                    "View Log contains the runner's geometry details.")
         return f"The Capture Runner reported a test failure. {reason}"
     if return_code != 0:
         return f"The Capture Runner exited with code {return_code}. See View Log for details."
@@ -137,6 +149,11 @@ def write_json(path, value):
 # Helper Functions
 # ---------------------------------------------------------
 
+def _utf8_subprocess_env():
+    """Force UTF-8 stdio in child Python tools regardless of Windows console codepage."""
+    return {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}
+
+
 def get_connected_device():
     """Queries pymobiledevice3 for connected USB devices."""
     try:
@@ -145,7 +162,9 @@ def get_connected_device():
             capture_output=True,
             text=True,
             encoding="utf-8",
-            timeout=5,
+            errors="replace",
+            env=_utf8_subprocess_env(),
+            timeout=8,
         )
         if res.returncode == 0:
             devices = [item for item in json.loads(res.stdout) if item.get("UniqueDeviceID") or item.get("Identifier")]
@@ -337,6 +356,8 @@ def api_live_frame():
             capture_output=True,
             text=True,
             encoding="utf-8",
+            errors="replace",
+            env=_utf8_subprocess_env(),
             timeout=8,
         )
         if temp_img.exists() and temp_img.stat().st_size > 0:
@@ -361,6 +382,26 @@ class CaptureRequest(BaseModel):
     capture_state: str = "playing_controls_visible"
     target_bundle: Optional[str] = None
     udid: Optional[str] = None
+    capture_orientation: Optional[Literal[
+        "portrait", "landscape_left", "landscape_right", "portrait_upside_down"
+    ]] = None
+    player_fullscreen: Optional[bool] = None
+    theme: Optional[Literal["light", "dark"]] = None
+    content_url: Optional[str] = Field(default=None, max_length=2048)
+
+
+def capture_optional_environment(req):
+    """Match the native runner's independent orientation and metadata inputs."""
+    fullscreen = req.player_fullscreen
+    if fullscreen is None and req.capture_state in ("fullscreen_on", "fullscreen_off"):
+        fullscreen = req.capture_state == "fullscreen_on"
+    values = {
+        "CAPTURE_ORIENTATION": req.capture_orientation,
+        "PLAYER_FULLSCREEN": None if fullscreen is None else str(fullscreen).lower(),
+        "THEME": req.theme,
+        "CONTENT_URL": req.content_url.strip() if req.content_url else None,
+    }
+    return {key: value for key, value in values.items() if value is not None and value != ""}
 
 
 @app.post("/api/capture")
@@ -409,13 +450,24 @@ async def _capture_one(req):
                 "--env", f"CAPTURE_STATE={req.capture_state}",
                 "--env", f"TARGET_BUNDLE={target_bundle}",
             ]
+            for name, value in capture_optional_environment(req).items():
+                cmd.extend(["--env", f"{name}={value}"])
+            timeout_error = None
             try:
                 res = await loop.run_in_executor(None, partial(
                     subprocess.run, cmd, capture_output=True, text=True,
                     encoding="utf-8", errors="replace", timeout=timeout + 15,
-                    env={**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"}))
+                    env=_utf8_subprocess_env()))
+            except subprocess.TimeoutExpired as exc:
+                timeout_error = exc
             finally:
                 file_log = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
+            if timeout_error is not None:
+                def decoded(value):
+                    return value.decode("utf-8", errors="replace") if isinstance(value, bytes) else value or ""
+                return {"success": False, "capture_success": False, "stage": "runner", "synced": {},
+                        "log": "\n".join((decoded(timeout_error.stdout), decoded(timeout_error.stderr), file_log)),
+                        "message": f"Capture did not finish within {timeout + 15} seconds (test limit: {timeout} seconds). Check the iPad before retrying."}
         log_out = "\n".join((res.stdout or "", res.stderr or "", file_log))
         failure = xctest_failure(res.returncode, log_out)
         if failure:
@@ -437,9 +489,6 @@ async def _capture_one(req):
         return {"success": bool(synced.get("success")), "capture_success": True,
                 "return_code": res.returncode, "log": log_out, "synced": synced,
                 "new_record_ids": sorted(fresh_ids), "message": "Capture completed. " + synced["message"]}
-    except subprocess.TimeoutExpired:
-        return {"success": False, "capture_success": False,
-                "message": f"Capture did not finish within {timeout + 15} seconds (test limit: {timeout} seconds). Check the iPad before retrying."}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
     finally:
@@ -575,6 +624,8 @@ def api_records(device_key: Optional[str] = None):
                                     "content_format": content_format,
                                     "capture_state": override.get("capture_state_override", original_state),
                                     "capture_state_edited": "capture_state_override" in override,
+                                    "player_fullscreen": rec.get("context", {}).get("player_fullscreen", "unknown"),
+                                    "theme": rec.get("context", {}).get("theme", "unknown"),
                                     "orientation": rec.get("context", {}).get(
                                         "orientation", "portrait"
                                     ),
@@ -595,7 +646,9 @@ def api_records(device_key: Optional[str] = None):
                                     "effective_annotations": effective_annotations,
                                     "display_annotations": display_annotations,
                                     "annotation_quality": quality,
-                                    "proposal_review": overrides.get(rid, {}).get("proposal_review", []),
+                                    "proposal_review": override.get("proposal_review")
+                                        if isinstance(override.get("proposal_review"), list)
+                                        else [],
                                     "has_accessibility_snapshot": bool(rec.get("accessibility_snapshot"))
                                         or sidecar.is_file(),
                                     "is_curated": is_curated,

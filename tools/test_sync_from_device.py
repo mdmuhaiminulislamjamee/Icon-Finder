@@ -161,6 +161,38 @@ class IncrementalImportTests(unittest.TestCase):
         result = asyncio.run(sync._sync_from_afc(self.device, require_sidecar=True))
         self.assertEqual(result["synced_records"], 1)
 
+    def test_landscape_build03_import_preserves_exact_png_geometry_and_metadata(self):
+        from PIL import Image
+        sidecar, snapshot = self.strict_capture()
+        collection = PurePosixPath(sidecar).parent.parent
+        image = str(collection / "images/strict_capture.png")
+        index = str(collection / "annotations.jsonl")
+        png = io.BytesIO()
+        Image.new("RGB", (2732, 2048)).save(png, format="PNG")
+        png_bytes = png.getvalue()
+        digest = hashlib.sha256(png_bytes).hexdigest()
+        record = json.loads(self.device.files[index])
+        record.update(image_sha256=digest, context={
+            "image_size": [2732, 2048], "orientation": "landscape", "device_orientation": 3,
+            "player_fullscreen": "false", "theme": "light", "capture_state": "paused_controls_visible"})
+        record["raw_annotations"] = [{"class": "play", "xyxy": [1312, 960, 1420, 1088], "review_required": True}]
+        snapshot.update(image_sha256=digest, image_size=[2732, 2048],
+                        coordinate_space="screen_points", screen_frame=[0, 0, 1366, 1024],
+                        screen_points_to_pixels=[2, 0, 0, 2, 0, 0],
+                        capture_geometry="attempt=1 build=2026112803 raw=2048x2732 png=2732x2048 rotationTag=2",
+                        timing_uncertain=True)
+        self.device.files[image] = png_bytes
+        self.device.files[index] = (json.dumps(record)+"\n").encode()
+        self.device.files[sidecar] = json.dumps(snapshot).encode()
+        result = asyncio.run(sync._sync_from_afc(self.device, require_sidecar=True, device_key=sync.physical_device_key("ipad")))
+        self.assertTrue(result["success"], result["errors"])
+        self.assertEqual((self.collection / "images/strict_capture.png").read_bytes(), png_bytes)
+        self.assertEqual(json.loads((self.collection / "accessibility/strict_capture.json").read_text()), snapshot)
+        imported = json.loads((self.collection / "annotations.jsonl").read_text())
+        self.assertEqual(imported["raw_annotations"], record["raw_annotations"])
+        self.assertEqual({k: v for k, v in imported["context"].items() if k != "device_key"}, record["context"])
+        self.assertEqual(self.run_import()["synced_records"], 0)
+
     def test_history_survives_clearing_local_dataset(self):
         self.device.add_capture("capture_a")
         self.run_import()

@@ -13,6 +13,7 @@ from zipfile import ZipFile
 
 from fastapi import HTTPException
 from PIL import Image
+from pydantic import ValidationError
 from tools.dashboard import server
 from tools.package_handover import package_handover
 from tools import sync_from_device as sync
@@ -33,20 +34,20 @@ class CaptureWorkflowTests(unittest.TestCase):
         self.lock.start()
         self.addCleanup(self.lock.stop)
 
-    def invoke(self, log="[plan] finish\nrun=1 fail=0", returncode=0, fresh=None, file_log="", runner_error=None):
+    def invoke(self, log="[plan] finish\nrun=1 fail=0", returncode=0, fresh=None, file_log="", runner_error=None, **request):
         snapshots = [{"udid": "test-ipad", "record_ids": {"old"}},
                      {"udid": "test-ipad", "record_ids": {"old", *(fresh if fresh is not None else ["fresh"])}}]
         imported = {"success": True, "synced_records": 1, "message": "Imported 1 new capture(s).", "errors": []}
         def run(args, **kwargs):
-            if runner_error:
-                raise runner_error
             if file_log:
                 Path(args[args.index("--output-log")+1]).write_text(file_log, encoding="utf-8")
+            if runner_error:
+                raise runner_error
             return SimpleNamespace(returncode=returncode, stdout=log, stderr="")
         with patch.object(sync, "snapshot_device_captures", side_effect=snapshots) as inventory, \
                 patch.object(sync, "sync_all_from_device", return_value=imported) as importer, \
                 patch.object(server.subprocess, "run", side_effect=run) as runner:
-            response = asyncio.run(server.api_capture(server.CaptureRequest(udid="test-ipad")))
+            response = asyncio.run(server.api_capture(server.CaptureRequest(udid="test-ipad", **request)))
         return response, runner, importer, inventory
 
     def test_native_timeout_and_target_are_explicit_and_only_fresh_id_is_imported(self):
@@ -66,6 +67,51 @@ class CaptureWorkflowTests(unittest.TestCase):
         self.assertFalse(response["success"])
         self.assertFalse(response["capture_success"])
         importer.assert_not_called()
+
+    def test_new_runner_inputs_preserve_independent_playback_and_display_states(self):
+        response, runner, _, _ = self.invoke(
+            content_format="full_video", capture_state="paused_controls_visible",
+            capture_orientation="landscape_right", player_fullscreen=False,
+            theme="light", content_url=" https://www.youtube.com/watch?v=example ")
+        self.assertTrue(response["success"])
+        args = runner.call_args.args[0]
+        values = dict(args[i+1].split("=", 1) for i, value in enumerate(args) if value == "--env")
+        self.assertEqual(values["CAPTURE_STATE"], "paused_controls_visible")
+        self.assertEqual(values["CAPTURE_ORIENTATION"], "landscape_right")
+        self.assertEqual(values["PLAYER_FULLSCREEN"], "false")
+        self.assertEqual(values["THEME"], "light")
+        self.assertEqual(values["CONTENT_URL"], "https://www.youtube.com/watch?v=example")
+
+    def test_default_capture_follows_device_and_leaves_inference_to_runner(self):
+        self.assertEqual(server.capture_optional_environment(server.CaptureRequest()), {})
+        for state, value in (("fullscreen_on", "true"), ("fullscreen_off", "false")):
+            self.assertEqual(server.capture_optional_environment(server.CaptureRequest(capture_state=state)),
+                             {"PLAYER_FULLSCREEN": value})
+        self.assertEqual(server.capture_optional_environment(server.CaptureRequest(
+            capture_state="fullscreen_on", player_fullscreen=False)), {"PLAYER_FULLSCREEN": "false"})
+
+    def test_invalid_orientation_and_theme_are_rejected_before_capture(self):
+        for options in ({"capture_orientation": "landscape"}, {"theme": "blue"}):
+            with self.assertRaises(ValidationError):
+                server.CaptureRequest(**options)
+
+    def test_geometry_failures_explain_app_window_without_requiring_fullscreen_video(self):
+        log = ('[case] FAIL Capture/testCollect caught error: CaptureError(message: "'
+               'partial display or raster-scale mismatch attempt=3 build=2026112803 '
+               'orientation=3 raw=2048x2732")\n[plan] finish\nrun=1 fail=1')
+        response, _, importer, _ = self.invoke(log)
+        self.assertFalse(response["success"])
+        self.assertIn("normal video page is supported", response["message"])
+        self.assertIn("build=2026112803", response["log"])
+        importer.assert_not_called()
+
+    def test_successful_geometry_retry_does_not_count_as_a_failed_capture(self):
+        response, _, importer, _ = self.invoke(
+            'MediaCollector geometry retry: partial display or raster-scale mismatch attempt=1\n'
+            'MediaCollector geometry finished attempt=2 build=2026112803 png=2732x2048\n'
+            '[plan] finish\nrun=1 fail=0')
+        self.assertTrue(response["success"])
+        importer.assert_called_once()
 
     def test_missing_finish_or_zero_tests_is_not_success(self):
         for log in ("connected", "[plan] finish\nrun=0 fail=0", "run=1 fail=0"):
@@ -120,6 +166,16 @@ class CaptureWorkflowTests(unittest.TestCase):
         self.assertIn("195", response["message"])
         importer.assert_not_called()
         self.resumer.assert_awaited_once()
+
+    def test_timeout_keeps_runner_geometry_and_console_output_for_diagnosis(self):
+        response, _, importer, _ = self.invoke(
+            runner_error=subprocess.TimeoutExpired("capture", 195, output=b"tunnel connected", stderr=b"slow snapshot"),
+            file_log="MediaCollector geometry attempt=2 build=2026112803 raw=2048x2732")
+        self.assertFalse(response["success"])
+        self.assertIn("tunnel connected", response["log"])
+        self.assertIn("slow snapshot", response["log"])
+        self.assertIn("build=2026112803", response["log"])
+        importer.assert_not_called()
 
     def test_timeout_configuration_is_used_and_invalid_values_stop_before_capture(self):
         with patch.dict(os.environ, {"CAPTURE_TIMEOUT_SECONDS": "300"}):
@@ -184,6 +240,18 @@ class GalleryTests(unittest.TestCase):
         self.add_capture("a_newest", "short_video", 1790000000, "2026-11-22T12:00:00+06:00")
         self.assertEqual([record["record_id"] for record in server.api_records()],
                          ["a_newest", "legacy", "z_older"])
+
+    def test_gallery_exposes_native_fullscreen_and_theme_without_changing_playback_state(self):
+        coll = self.add_capture("landscape", "full_video", 1795000000, capture_state="paused_controls_visible")
+        index = coll / "annotations.jsonl"
+        raw = json.loads(index.read_text())
+        raw["context"].update(player_fullscreen="false", theme="light", orientation="landscape")
+        index.write_text(json.dumps(raw)+"\n", encoding="utf-8")
+        before = index.read_bytes()
+        result = server.api_records()[0]
+        self.assertEqual((result["capture_state"], result["player_fullscreen"], result["theme"]),
+                         ("paused_controls_visible", "false", "light"))
+        self.assertEqual(index.read_bytes(), before)
 
     def test_deleting_selected_frames_preserves_others_and_import_history(self):
         for record_id in ("keep", "remove_a", "remove_b"):
@@ -275,6 +343,26 @@ class GalleryTests(unittest.TestCase):
                 self.assertNotIn("first_capture", export.read(prefix + filename).decode())
             records = [json.loads(line) for line in export.read(prefix + "annotations.jsonl").splitlines()]
             self.assertTrue(all(row["context"]["device_key"] == second for row in records))
+
+    def test_get_connected_device_forces_utf8_subprocess_for_smart_quote_names(self):
+        payload = json.dumps([{
+            "ConnectionType": "USB",
+            "DeviceClass": "iPad",
+            "DeviceName": "M1Air\u2019s iPad",
+            "ProductType": "iPad8,1",
+            "ProductVersion": "26.7.3",
+            "UniqueDeviceID": "00008027-0015683C1AE3002E",
+        }])
+        with patch.object(server.subprocess, "run", return_value=SimpleNamespace(returncode=0, stdout=payload)) as runner:
+            info = server.get_connected_device()
+        self.assertTrue(info["connected"])
+        self.assertEqual(info["name"], "M1Air\u2019s iPad")
+        self.assertEqual(info["model"], "iPad8,1")
+        kwargs = runner.call_args.kwargs
+        self.assertEqual(kwargs["encoding"], "utf-8")
+        self.assertEqual(kwargs["errors"], "replace")
+        self.assertEqual(kwargs["env"]["PYTHONIOENCODING"], "utf-8")
+        self.assertEqual(kwargs["env"]["PYTHONUTF8"], "1")
 
 
 if __name__ == "__main__":

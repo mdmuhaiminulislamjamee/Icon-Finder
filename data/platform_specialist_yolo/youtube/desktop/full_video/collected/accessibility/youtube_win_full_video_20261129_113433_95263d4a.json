@@ -1,0 +1,921 @@
+{
+  "schema": "media_collector_accessibility_v1",
+  "record_id": "youtube_win_full_video_20261129_113433_95263d4a",
+  "image_sha256": "95263d4ab433aea40259af070f7bc6e78991f4954b53b69715cbab8db8400a44",
+  "image_size": [
+    1920,
+    1080
+  ],
+  "coordinate_space": "image_pixels",
+  "browser": "Chrome/158.0.8127.37",
+  "os_version": "Windows 11 (10.0.22621)",
+  "page_url": "https://www.youtube.com/watch?v=hT_nvWreIhg",
+  "video_id": "hT_nvWreIhg",
+  "elements": [
+    {
+      "cls": "pause",
+      "role": "center_feedback",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 665.8998413085938,
+        "top": 420.0185546875,
+        "right": 703.35009765625,
+        "bottom": 468.1689147949219,
+        "width": 37.45025634765625,
+        "height": 48.150360107421875
+      },
+      "bezel_rect": {
+        "left": 638.2579956054688,
+        "top": 397.72674560546875,
+        "right": 730.9920043945312,
+        "bottom": 490.4607238769531,
+        "width": 92.7340087890625,
+        "height": 92.73397827148438
+      },
+      "interaction_rect": {
+        "left": 638.2579956054688,
+        "top": 397.72674560546875,
+        "right": 730.9920043945312,
+        "bottom": 490.4607238769531,
+        "width": 92.7340087890625,
+        "height": 92.73397827148438
+      },
+      "label": "Pause",
+      "id": "ytp-bezel"
+    },
+    {
+      "cls": "play",
+      "role": "toolbar_control",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 41,
+        "top": 783.3211669921875,
+        "right": 58,
+        "bottom": 801.0784301757812,
+        "width": 17,
+        "height": 17.75726318359375
+      },
+      "interaction_rect": {
+        "left": 28,
+        "top": 772.203125,
+        "right": 68,
+        "bottom": 812.203125,
+        "width": 40,
+        "height": 40
+      },
+      "label": "Play (k)",
+      "id": ".ytp-play-button"
+    },
+    {
+      "cls": "volume_on",
+      "role": "player_control",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 89,
+        "top": 782.197021484375,
+        "right": 111,
+        "bottom": 802.1943969726562,
+        "width": 22,
+        "height": 19.99737548828125
+      },
+      "interaction_rect": {
+        "left": 80,
+        "top": 772.203125,
+        "right": 120,
+        "bottom": 812.203125,
+        "width": 40,
+        "height": 40
+      },
+      "label": "volume_on",
+      "id": ".ytp-volume-icon, .ytp-mute-button, .ytp-volume-area button"
+    },
+    {
+      "cls": "time_display",
+      "role": "player_control",
+      "policy": "text_readout",
+      "svg_rect": {
+        "left": 120,
+        "top": 764.203125,
+        "right": 235.296875,
+        "bottom": 820.203125,
+        "width": 115.296875,
+        "height": 56
+      },
+      "interaction_rect": {
+        "left": 120,
+        "top": 764.203125,
+        "right": 235.296875,
+        "bottom": 820.203125,
+        "width": 115.296875,
+        "height": 56
+      },
+      "label": "time_display",
+      "id": ".ytp-time-contents, .ytp-time-display"
+    },
+    {
+      "cls": "autoplay",
+      "role": "player_control",
+      "policy": "visible_toggle",
+      "svg_rect": {
+        "left": 1097,
+        "top": 772.203125,
+        "right": 1145,
+        "bottom": 812.203125,
+        "width": 48,
+        "height": 40
+      },
+      "interaction_rect": {
+        "left": 1097,
+        "top": 772.203125,
+        "right": 1145,
+        "bottom": 812.203125,
+        "width": 48,
+        "height": 40
+      },
+      "label": "Autoplay is on",
+      "id": ".ytp-autonav-toggle-button, .ytp-autonav-toggle"
+    },
+    {
+      "cls": "captions",
+      "role": "player_control",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1157.9996337890625,
+        "top": 783.203125,
+        "right": 1180,
+        "bottom": 801.203125,
+        "width": 22.0003662109375,
+        "height": 18
+      },
+      "interaction_rect": {
+        "left": 1145,
+        "top": 772.203125,
+        "right": 1193,
+        "bottom": 812.203125,
+        "width": 48,
+        "height": 40
+      },
+      "label": "Subtitles/closed captions unavailable",
+      "id": ".ytp-subtitles-button"
+    },
+    {
+      "cls": "settings",
+      "role": "player_control",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1206.7813720703125,
+        "top": 781.20263671875,
+        "right": 1227.2144775390625,
+        "bottom": 803.203125,
+        "width": 20.43310546875,
+        "height": 22.00048828125
+      },
+      "interaction_rect": {
+        "left": 1193,
+        "top": 772.203125,
+        "right": 1241,
+        "bottom": 812.203125,
+        "width": 48,
+        "height": 40
+      },
+      "label": "Settings",
+      "id": ".ytp-settings-button"
+    },
+    {
+      "cls": "fullscreen",
+      "role": "player_control",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1304,
+        "top": 783.203125,
+        "right": 1322,
+        "bottom": 801.203125,
+        "width": 18,
+        "height": 18
+      },
+      "interaction_rect": {
+        "left": 1289,
+        "top": 772.203125,
+        "right": 1337,
+        "bottom": 812.203125,
+        "width": 48,
+        "height": 40
+      },
+      "label": "Full screen (f)",
+      "id": ".ytp-fullscreen-button"
+    },
+    {
+      "cls": "progress_bar",
+      "role": "seek_track",
+      "policy": "visible_track",
+      "svg_rect": {
+        "left": 28,
+        "top": 758.203125,
+        "right": 1341,
+        "bottom": 764.203125,
+        "width": 1313,
+        "height": 6
+      },
+      "interaction_rect": {
+        "left": 28,
+        "top": 758.203125,
+        "right": 1341,
+        "bottom": 764.203125,
+        "width": 1313,
+        "height": 6
+      },
+      "label": "progress_bar",
+      "id": ".ytp-progress-bar"
+    },
+    {
+      "cls": "playhead",
+      "role": "seek_thumb",
+      "policy": "visible_marker",
+      "svg_rect": {
+        "left": 966.3431396484375,
+        "top": 755.203125,
+        "right": 978.3431396484375,
+        "bottom": 767.203125,
+        "width": 12,
+        "height": 12
+      },
+      "interaction_rect": {
+        "left": 966.3431396484375,
+        "top": 755.203125,
+        "right": 978.3431396484375,
+        "bottom": 767.203125,
+        "width": 12,
+        "height": 12
+      },
+      "label": "playhead",
+      "id": ".ytp-scrubber-button"
+    },
+    {
+      "cls": "channel",
+      "role": "action_row",
+      "policy": "artwork",
+      "svg_rect": {
+        "left": 16,
+        "top": 868.203125,
+        "right": 56,
+        "bottom": 908.203125,
+        "width": 40,
+        "height": 40
+      },
+      "interaction_rect": {
+        "left": 16,
+        "top": 868.203125,
+        "right": 56,
+        "bottom": 908.203125,
+        "width": 40,
+        "height": 40
+      },
+      "label": "channel",
+      "id": "watch_avatar"
+    },
+    {
+      "cls": "subscribe",
+      "role": "action_row",
+      "policy": "visible_button",
+      "svg_rect": {
+        "left": 199.53125,
+        "top": 869.703125,
+        "right": 294.0625,
+        "bottom": 909.703125,
+        "width": 94.53125,
+        "height": 40
+      },
+      "interaction_rect": {
+        "left": 199.53125,
+        "top": 869.703125,
+        "right": 294.0625,
+        "bottom": 909.703125,
+        "width": 94.53125,
+        "height": 40
+      },
+      "label": "Subscribe",
+      "id": "watch_subscribe"
+    },
+    {
+      "cls": "like",
+      "role": "action_row",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1033.078125,
+        "top": 880.828369140625,
+        "right": 1052.80126953125,
+        "bottom": 901.703125,
+        "width": 19.72314453125,
+        "height": 20.874755859375
+      },
+      "interaction_rect": {
+        "left": 1015.078125,
+        "top": 871.703125,
+        "right": 1105.25,
+        "bottom": 911.703125,
+        "width": 90.171875,
+        "height": 40
+      },
+      "label": "like this video along with 19,432,965 other people",
+      "id": "watch_like"
+    },
+    {
+      "cls": "dislike",
+      "role": "action_row",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1123.5262451171875,
+        "top": 881.703125,
+        "right": 1143.25,
+        "bottom": 902.577880859375,
+        "width": 19.7237548828125,
+        "height": 20.874755859375
+      },
+      "interaction_rect": {
+        "left": 1105.25,
+        "top": 871.703125,
+        "right": 1161.25,
+        "bottom": 911.703125,
+        "width": 56,
+        "height": 40
+      },
+      "label": "Dislike this video",
+      "id": "watch_dislike"
+    },
+    {
+      "cls": "share",
+      "role": "action_row",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1178.270751953125,
+        "top": 881.8614501953125,
+        "right": 1200.2509765625,
+        "bottom": 901.5487670898438,
+        "width": 21.980224609375,
+        "height": 19.68731689453125
+      },
+      "interaction_rect": {
+        "left": 1169.25,
+        "top": 871.703125,
+        "right": 1209.25,
+        "bottom": 911.703125,
+        "width": 40,
+        "height": 40
+      },
+      "label": "Share",
+      "id": "watch_share"
+    },
+    {
+      "cls": "download",
+      "role": "action_row",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1277.25,
+        "top": 881.703125,
+        "right": 1293.25,
+        "bottom": 901.703125,
+        "width": 16,
+        "height": 20
+      },
+      "interaction_rect": {
+        "left": 1265.25,
+        "top": 871.703125,
+        "right": 1305.25,
+        "bottom": 911.703125,
+        "width": 40,
+        "height": 40
+      },
+      "label": "Download",
+      "id": "watch_download"
+    },
+    {
+      "cls": "save",
+      "role": "action_row",
+      "policy": "icon_only",
+      "svg_rect": {
+        "left": 1228.25,
+        "top": 881.703125,
+        "right": 1246.25,
+        "bottom": 902.2229614257812,
+        "width": 18,
+        "height": 20.51983642578125
+      },
+      "interaction_rect": {
+        "left": 1217.25,
+        "top": 871.703125,
+        "right": 1257.25,
+        "bottom": 911.703125,
+        "width": 40,
+        "height": 40
+      },
+      "label": "Save",
+      "id": "watch_save"
+    }
+  ],
+  "unmapped_controls": [
+    {
+      "name": "theater_mode",
+      "label": "Theater mode (t)"
+    }
+  ],
+  "ax_tree_sample": [
+    {
+      "nodeId": "226378",
+      "role": "RootWebArea",
+      "name": "OneRepublic - Counting Stars - YouTube",
+      "ignored": false
+    },
+    {
+      "nodeId": "226448",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "226402",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227329",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227653",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227654",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227750",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227754",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227756",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227667",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227757",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227656",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227665",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227620",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227621",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227622",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227623",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227840",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227841",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227845",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227846",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227888",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227624",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227631",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227635",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227842",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227847",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227874",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227627",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227629",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227630",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227633",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227636",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227945",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227843",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227848",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227876",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227642",
+      "role": "button",
+      "name": "Guide",
+      "ignored": false
+    },
+    {
+      "nodeId": "227643",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227644",
+      "role": "link",
+      "name": "YouTube Home",
+      "ignored": false
+    },
+    {
+      "nodeId": "227645",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228436",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227722",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228448",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228459",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228467",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227946",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227849",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227857",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227877",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227880",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227879",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227883",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227628",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227708",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227709",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227710",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228438",
+      "role": "button",
+      "name": "Skip navigation",
+      "ignored": false
+    },
+    {
+      "nodeId": "228447",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227723",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227726",
+      "role": "button",
+      "name": "Search",
+      "ignored": false
+    },
+    {
+      "nodeId": "228450",
+      "role": "button",
+      "name": "Search with your voice",
+      "ignored": false
+    },
+    {
+      "nodeId": "228457",
+      "role": "tooltip",
+      "name": "tooltip",
+      "ignored": false
+    },
+    {
+      "nodeId": "228410",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228469",
+      "role": "link",
+      "name": "Sign in",
+      "ignored": false
+    },
+    {
+      "nodeId": "228479",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227850",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227852",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227860",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227858",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227859",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227861",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227862",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228025",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228053",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "228054",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227869",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227870",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227872",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227884",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227925",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227926",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    },
+    {
+      "nodeId": "227928",
+      "role": "generic",
+      "name": "",
+      "ignored": false
+    }
+  ]
+}

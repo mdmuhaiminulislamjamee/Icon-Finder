@@ -59,6 +59,48 @@ async function main() {
     assert.equal(e.run("currentAnnotations.length"), 1);
     assert.match(e.element("annotation-quality-message").textContent, /1 duplicate/);
   });
+  await check("single and auto capture forward independent orientation and metadata", async () => {
+    const e = editor();
+    for (const [id, value] of Object.entries({"cap-platform":"youtube", "cap-device":"tablet",
+      "cap-format":"full_video", "cap-state":"paused_controls_visible", "cap-orientation":"landscape_left",
+      "cap-fullscreen":"false", "cap-theme":"dark", "cap-source":" https://www.youtube.com/watch?v=example "})) {
+      e.element(id).value = value;
+    }
+    const calls = [];
+    e.context.fetch = async (url, options) => {
+      if (url === "/api/capture") calls.push(JSON.parse(options.body));
+      return {ok:true, json:async () => url.startsWith("/api/records?") ? [] : ({success:false,message:"stop",log:"finished"})};
+    };
+    e.run("activeDevice={udid:'ipad'}; autoDeviceUdid='ipad';");
+    await e.run("triggerSingleCapture()");
+    e.run("isAutoCapturing=true");
+    await e.run("runAutoCaptureIteration()");
+    assert.equal(calls.length, 2);
+    assert.deepEqual(calls[0], calls[1]);
+    assert.equal(calls[0].capture_orientation, "landscape_left");
+    assert.equal(calls[0].player_fullscreen, false);
+    assert.equal(calls[0].capture_state, "paused_controls_visible");
+    assert.equal(calls[0].content_url, "https://www.youtube.com/watch?v=example");
+    assert.equal(calls[0].theme, "dark");
+    assert.equal(calls[0].udid, "ipad");
+  });
+  await check("default details leave orientation and fullscreen inference to the runner", () => {
+    const e = editor();
+    const request = JSON.parse(e.run("JSON.stringify(captureRequest('ipad'))"));
+    assert.equal(request.capture_orientation, null);
+    assert.equal(request.player_fullscreen, null);
+    assert.equal(request.theme, null);
+    assert.equal(request.content_url, null);
+  });
+  await check("gallery displays native fullscreen labels independently from playback state", () => {
+    const e = editor();
+    e.run(`allRecords[0].capture_state='paused_controls_visible'; allRecords[0].player_fullscreen='false'; allRecords[0].theme='light'; renderGallery();`);
+    assert.match(e.element("gallery-grid").innerHTML, /Full Screen Off/);
+    assert.match(e.element("gallery-grid").innerHTML, />Light</);
+    e.run("allRecords[0].capture_state='fullscreen_on'; renderGallery();");
+    assert.match(e.element("gallery-grid").innerHTML, /Full Screen On/);
+    assert.doesNotMatch(e.element("gallery-grid").innerHTML, /Full Screen Off/);
+  });
   await check("autoplay shows both states without changing the annotation class", () => {
     for (const state of ["on", "off"]) {
       const e = editor();
@@ -405,6 +447,16 @@ async function main() {
     assert.equal(e.run("allRecords.map((record) => record.record_id).join()"), "other");
     assert.equal(e.element("gallery-selection-count").textContent, "1 selected");
     assert.match(e.alerts[0], /Deleted 1 of 2 frames.*\nother: File is locked/);
+  });
+  await check("non-array proposal_review still opens editor and allows manual drawing", () => {
+    const e = editor();
+    e.run(`allRecords[0].proposal_review = {}; activeRecord = null; openEditor("sample");`);
+    assert.equal(e.run("activeRecord.record_id"), "sample");
+    assert.equal(e.run("Array.isArray(proposalDecisions)"), true);
+    assert.equal(e.run("proposalDecisions.length"), 0);
+    assert.equal(e.run("currentProposals.length"), 0);
+    e.run("onMouseDown({button:0,clientX:60,clientY:20}); onMouseUp({clientX:90,clientY:60});");
+    assert.equal(e.run("currentAnnotations.length"), 2);
   });
   console.log(`${passed} dashboard interaction checks passed.`);
 }

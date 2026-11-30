@@ -963,6 +963,9 @@ body {
   margin-top: 6px;
 }
 
+.capture-details { margin-bottom: 16px; }
+.capture-details summary { cursor: pointer; color: var(--text-muted); margin-bottom: 12px; }
+
 .annotation-list {
   display: flex;
   flex-direction: column;

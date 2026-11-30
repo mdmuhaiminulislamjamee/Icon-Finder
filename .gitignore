@@ -34,3 +34,8 @@ data/.capture_import.lock
 Sony Vai*/
 Sony Vai*
 
+# Desktop collector browser profile and regenerable visual previews
+data/desktop_collector_state/chrome_profile/
+data/desktop_collector_state/previews/
+**/visual_audit_previews/
+

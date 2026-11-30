@@ -1,0 +1,28 @@
+{
+  "verified_at": "2026-11-30T01:55:15.796796+00:00",
+  "total_approved": 260,
+  "exact_duplicates": 0,
+  "cross_split_image_leakage": 0,
+  "cross_split_group_leakage": 0,
+  "review_stats": {
+    "reviewed": 260,
+    "approved": 260,
+    "kept_needs_review": 0,
+    "issues": []
+  },
+  "zero_example_classes": [
+    "seek_backward",
+    "seek_forward",
+    "search",
+    "show_cards",
+    "ask",
+    "minimize_player",
+    "cast",
+    "hide_controls",
+    "report_problem",
+    "back",
+    "hide_content",
+    "visit_advertiser",
+    "ad_more_options"
+  ]
+}

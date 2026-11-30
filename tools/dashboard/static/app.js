@@ -129,7 +129,8 @@ function sameControl(a, b) {
 function loadEditorAnnotations(record) {
   const effective = JSON.parse(JSON.stringify(recordAnnotations(record)));
   currentAnnotations = effective.filter((ann) => !ann.review_required);
-  proposalDecisions = JSON.parse(JSON.stringify(record.proposal_review || []));
+  const savedReview = Array.isArray(record.proposal_review) ? record.proposal_review : [];
+  proposalDecisions = JSON.parse(JSON.stringify(savedReview));
   currentProposals = proposalDecisions.filter((item) => item.decision === "pending" && typeof item.class === "string" && Array.isArray(item.xyxy) && item.xyxy.length === 4);
   for (const annotation of effective.filter((ann) => ann.review_required)) {
     const candidate = {...annotation, proposal_kind: "native_capture",
@@ -370,11 +371,20 @@ function setCaptureMode(mode) {
   }
 }
 
-async function triggerSingleCapture() {
+function captureRequest(udid) {
   const platform = document.getElementById("cap-platform").value;
   const device = document.getElementById("cap-device").value;
   const content_format = document.getElementById("cap-format").value;
   const capture_state = document.getElementById("cap-state").value;
+  const capture_orientation = document.getElementById("cap-orientation")?.value || null;
+  const fullscreen = document.getElementById("cap-fullscreen")?.value || "auto";
+  const theme = document.getElementById("cap-theme")?.value || null;
+  const content_url = document.getElementById("cap-source")?.value.trim() || null;
+  return {platform, device, content_format, capture_state, udid, capture_orientation,
+    player_fullscreen: fullscreen === "auto" ? null : fullscreen === "true", theme, content_url};
+}
+
+async function triggerSingleCapture() {
 
   const btn = document.getElementById("btn-trigger-capture");
   const overlay = document.getElementById("countdown-overlay");
@@ -395,7 +405,7 @@ async function triggerSingleCapture() {
     const res = await fetch("/api/capture", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ platform, device, content_format, capture_state, udid: activeDevice?.udid }),
+      body: JSON.stringify(captureRequest(activeDevice?.udid)),
     });
     const data = await res.json();
 
@@ -455,17 +465,13 @@ function stopAutoCapture() {
 async function runAutoCaptureIteration() {
   if (!isAutoCapturing) return;
 
-  const platform = document.getElementById("cap-platform").value;
-  const device = document.getElementById("cap-device").value;
-  const content_format = document.getElementById("cap-format").value;
-  const capture_state = document.getElementById("cap-state").value;
   const intervalSeconds = parseInt(document.getElementById("auto-interval-select").value, 10) || 5;
 
   try {
     const res = await fetch("/api/capture", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ platform, device, content_format, capture_state, udid: autoDeviceUdid }),
+      body: JSON.stringify(captureRequest(autoDeviceUdid)),
     });
     const data = await res.json();
 
@@ -713,7 +719,9 @@ function renderGallery() {
 
       const boxCount = recordAnnotations(r).length;
       const hasSkipAd = recordAnnotations(r).some((a) => a.class === "skip_ad");
-      const fullscreenState = FULLSCREEN_CAPTURE_STATES.get(r.capture_state);
+      const fullscreenState = FULLSCREEN_CAPTURE_STATES.get(r.capture_state)
+        || ([true, "true"].includes(r.player_fullscreen) ? "Full Screen On"
+          : [false, "false"].includes(r.player_fullscreen) ? "Full Screen Off" : null);
       const orientationLabel = r.orientation === "landscape" ? "Landscape 🔄" : "Portrait 📱";
 
       return `
@@ -735,6 +743,7 @@ function renderGallery() {
             <span class="badge">${orientationLabel}</span>
             ${hasSkipAd ? '<span class="badge badge-skip-ad">Skip Ad</span>' : ""}
             ${fullscreenState ? `<span class="badge">${fullscreenState}</span>` : ""}
+            ${["light", "dark"].includes(r.theme) ? `<span class="badge">${r.theme === "light" ? "Light" : "Dark"}</span>` : ""}
           </div>
           ${captureStatePicker(r)}
           <div class="frame-actions">

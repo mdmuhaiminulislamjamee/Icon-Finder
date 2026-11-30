@@ -1,0 +1,93 @@
+{
+  "total_approved": 260,
+  "total_boxes": 3429,
+  "by_form": {
+    "full_video": 130,
+    "short_video": 130
+  },
+  "by_form_split": {
+    "full_video/train": 95,
+    "full_video/val": 17,
+    "full_video/test": 18,
+    "short_video/train": 90,
+    "short_video/val": 20,
+    "short_video/test": 20
+  },
+  "distinct_long_regular_ids": 52,
+  "distinct_shorts_ids": 129,
+  "center_glyph_counts": {
+    "full_video|fullscreen|none": 24,
+    "full_video|fullscreen|pause": 20,
+    "full_video|fullscreen|play": 21,
+    "full_video|normal|none": 23,
+    "full_video|normal|pause": 21,
+    "full_video|normal|play": 21,
+    "short_video|fullscreen|none": 13,
+    "short_video|fullscreen|pause": 26,
+    "short_video|fullscreen|play": 26,
+    "short_video|normal|none": 13,
+    "short_video|normal|pause": 26,
+    "short_video|normal|play": 26
+  },
+  "center_play_pause_by_form": {
+    "full_video": {
+      "center_play": 42,
+      "center_pause": 41,
+      "toolbar_play_boxes": 83,
+      "toolbar_pause_boxes": 86
+    },
+    "short_video": {
+      "center_play": 52,
+      "center_pause": 52,
+      "total_play_boxes": 104,
+      "total_pause_boxes": 106
+    }
+  },
+  "ad_counts": {
+    "fullscreen|available": 12,
+    "fullscreen|countdown": 3,
+    "normal|available": 12,
+    "normal|countdown": 3
+  },
+  "playhead_by_form": {
+    "full_video": 79,
+    "short_video": 0
+  },
+  "progress_bar_by_form": {
+    "full_video": 110,
+    "short_video": 129
+  },
+  "playhead_count": 79,
+  "progress_bar_count": 239,
+  "viewport_theme_counts": {
+    "full_video|[1280, 720]|dark": 28,
+    "full_video|[1366, 768]|dark": 2,
+    "full_video|[1366, 768]|light": 31,
+    "full_video|[1440, 900]|dark": 34,
+    "full_video|[1440, 900]|light": 1,
+    "full_video|[1920, 1080]|light": 34,
+    "short_video|[1280, 720]|dark": 21,
+    "short_video|[1280, 720]|light": 15,
+    "short_video|[1366, 768]|dark": 14,
+    "short_video|[1366, 768]|light": 19,
+    "short_video|[1440, 900]|dark": 20,
+    "short_video|[1440, 900]|light": 13,
+    "short_video|[1920, 1080]|dark": 10,
+    "short_video|[1920, 1080]|light": 18
+  },
+  "zero_example_classes": [
+    "seek_backward",
+    "seek_forward",
+    "search",
+    "show_cards",
+    "ask",
+    "minimize_player",
+    "cast",
+    "hide_controls",
+    "report_problem",
+    "back",
+    "hide_content",
+    "visit_advertiser",
+    "ad_more_options"
+  ]
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MediaControl Studio — iOS Dataset & Curation Dashboard</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -152,6 +152,45 @@
               </select>
             </div>
           </div>
+
+          <details class="capture-details">
+            <summary>Capture details (optional)</summary>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cap-orientation">Device orientation</label>
+                <select id="cap-orientation" class="select-input">
+                  <option value="" selected>Keep current orientation</option>
+                  <option value="portrait">Portrait</option>
+                  <option value="landscape_left">Landscape left</option>
+                  <option value="landscape_right">Landscape right</option>
+                  <option value="portrait_upside_down">Portrait upside down</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cap-fullscreen">Video fullscreen label</label>
+                <select id="cap-fullscreen" class="select-input">
+                  <option value="auto" selected>Auto / use Full Screen capture state</option>
+                  <option value="true">Full Screen On</option>
+                  <option value="false">Normal screen / Full Screen Off</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="cap-theme">Theme label</label>
+                <select id="cap-theme" class="select-input">
+                  <option value="" selected>Unknown / not specified</option>
+                  <option value="light">Light / white</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="cap-source">Source video URL (optional)</label>
+                <input id="cap-source" class="select-input" type="url" maxlength="2048" placeholder="https://www.youtube.com/watch?v=...">
+              </div>
+            </div>
+            <p class="help-text">Orientation can rotate the device before capture. Fullscreen and theme only label the capture; set those on the device first. Use the source URL to identify the video during dataset splitting.</p>
+          </details>
 
           <!-- Single Capture Controls -->
           <div id="section-single-capture" class="action-box">
@@ -469,6 +508,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
