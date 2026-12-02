@@ -1,0 +1,50 @@
+{
+  "total_pngs": 200,
+  "annotation_files": 0,
+  "preview_images": 0,
+  "split_counts": {
+    "long": {
+      "train": 35,
+      "val": 5,
+      "test": 40
+    },
+    "shorts": {
+      "train": 70,
+      "val": 10,
+      "test": 40
+    }
+  },
+  "view_theme_counts": {
+    "long/normal/light": 20,
+    "long/fullscreen/light": 20,
+    "long/normal/dark": 20,
+    "long/fullscreen/dark": 20,
+    "shorts/normal/dark": 30,
+    "shorts/fullscreen/dark": 30,
+    "shorts/normal/light": 30,
+    "shorts/fullscreen/light": 30
+  },
+  "fullscreen_kind_counts": {
+    "long/none": 40,
+    "long/player": 40,
+    "shorts/none": 60,
+    "shorts/browser": 60
+  },
+  "capture_state_counts": {
+    "long/paused_controls_visible": 28,
+    "long/playing_controls_visible": 36,
+    "long/playing_overlay_faded": 16,
+    "shorts/playing_controls_visible": 40,
+    "shorts/paused_controls_visible": 40,
+    "shorts/playing_overlay_faded": 40
+  },
+  "visible_cc_counts": {
+    "long/on": 32,
+    "long/off": 32,
+    "shorts/on": 25
+  },
+  "skippable_ads": {},
+  "duplicate_pngs": 0,
+  "duplicate_video_ids": 0,
+  "images_or_video_ids_reused_from_previous_390": 0
+}
